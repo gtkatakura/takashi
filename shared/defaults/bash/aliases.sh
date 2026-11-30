@@ -15,6 +15,10 @@ alias c='cursor .' # overrides omarchy: c='opencode --auto'
 alias cc='claude --dangerously-skip-permissions'
 alias ccc='cc --continue'
 
+# Codex aliases
+alias cx='codex --dangerously-bypass-approvals-and-sandbox'
+alias cxc='cx resume --last'
+
 # Antigravity CLI aliases
 alias a='agy' # overrides omarchy: a='omarchy-agent --inline'
 alias aa='agy --dangerously-skip-permissions'

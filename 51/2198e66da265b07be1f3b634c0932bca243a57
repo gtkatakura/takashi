@@ -1,0 +1,21 @@
+omarchy/install/terminal/set-agent-skills.sh
+  s_6e6b1a2b25ee3d::t_80fc2a597c076e 4,18
+README.md
+  s_6e6b1a2b25ee3d::t_80fc2a597c076e 108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "512198e66da265b07be1f3b634c0932bca243a57",
+  "prompts": {},
+  "sessions": {
+    "s_6e6b1a2b25ee3d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22dbd-5b8f-7820-8e7d-5cf75f4d132f",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+README.md
+  s_92d3bac31a1272::t_2f2ccfb1f338cb 122
+shared/defaults/bash/aliases.sh
+  s_92d3bac31a1272::t_2f2ccfb1f338cb 18-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bfabc417c06e950001ad218b46ded69fb33cb194",
+  "prompts": {},
+  "sessions": {
+    "s_92d3bac31a1272": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22d61-8617-76a0-80ad-9b246c972058",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Skills, slash commands, agents and global instructions for coding agents (shared/defaults/agents).
-# Skills are copied into ~/.agents/skills for opencode and ~/.claude/skills for Claude Code;
+# Skills are copied into ~/.agents/skills for opencode and Codex, and ~/.claude/skills for Claude Code;
 # commands, agents, AGENTS.md and the opencode overlay are symlinks and update with this repo.
 agents_src=~/.local/share/takashi/shared/defaults/agents
 opencode_dir=~/.config/opencode
@@ -15,7 +15,7 @@ skills_cli() { mise exec node -- npx -y skills "$@"; }
 # bun runs the skill helpers (git-watch-commits, proof)
 command -v bun &>/dev/null || mise use -g bun@latest
 
-skill_agents=(-a opencode -a claude-code)
+skill_agents=(-a opencode -a claude-code -a codex)
 
 # Own skills: re-run this script after editing one (they are copies)
 skills_cli add "$agents_src/skills" -g "${skill_agents[@]}" -s '*' -y --copy

@@ -123,6 +123,7 @@ bash <(curl -fsSL setup.gtkatakura.com/install.sh)
 - **Claude Code status line** - Model, effort, git state, session time, context, cost and lines changed, kept in `shared/defaults/claude/statusline.sh`
 - **Antigravity CLI status line** - Model, running subagents, effort, git state, context, cost, lines changed, 5-hour and weekly quota, kept in `shared/defaults/antigravity/statusline.sh`
 - **CLI telemetry opt-out** - Disables telemetry, error reporting and session sharing across Antigravity CLI, Claude Code, Codex, OpenCode, pi, Copilot CLI and `gh` (`shared/install/terminal/set-agent-telemetry.sh` and `shared/defaults/bash/telemetry.sh`)
+- **No agent attribution** - Removes co-author trailers and "Generated with" lines from commits and PRs made by Claude Code and Cursor CLI (`shared/install/terminal/set-agent-attribution.sh`)
 - **Keyboard layouts** - US and US International with Alt+Space switching (`kc` / `kt` to pick one)
 - **Numpad workspaces** (Omarchy) - Super + numpad switches workspaces, with Shift / Shift+Alt to move windows
 - **Rosetta 2** (macOS) - Translation layer for x86 apps on Apple Silicon

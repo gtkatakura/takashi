@@ -1,0 +1,16 @@
+README.md
+  h_6abdbb260968d1 126
+shared/install/terminal/set-agent-attribution.sh
+  h_6abdbb260968d1 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fad3efdb0044ec205032ba14d5de29448b63e6e8",
+  "prompts": {},
+  "humans": {
+    "h_6abdbb260968d1": {
+      "author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

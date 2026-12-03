@@ -43,6 +43,12 @@ fi
 brew install --cask cursor
 brew install --cask visual-studio-code
 
+# Homebrew ships Herdr's macOS binaries for Apple Silicon.
+if [ "$(uname -m)" = arm64 ]; then
+  brew install --formula herdr
+  brew install --cask herdr-app
+fi
+
 brew install --cask dbeaver-community
 
 brew install --cask discord

@@ -88,24 +88,14 @@ function checkip6() {
 }
 
 function reload() {
+  # Drop current aliases first: re-sourcing a file that defines `name() {`
+  # breaks when `name` is already an alias (e.g. Omarchy's ga() vs alias ga).
   if [[ -n "$ZSH_VERSION" ]]; then
-    if [ -f ~/.zshrc ]; then
-      source ~/.zshrc
-    fi
-
-    if [ -f ~/.zprofile ]; then
-      source ~/.zprofile
-    fi
-  fi
-
-  if [[ -n "$BASH_VERSION" ]]; then
-    if [ -f ~/.bashrc ]; then
-      source ~/.bashrc
-    fi
-
-    if [ -f ~/.bash_profile ]; then
-      source ~/.bash_profile
-    fi
+    unalias -m '*'
+    [ -f ~/.zshrc ] && source ~/.zshrc
+  elif [[ -n "$BASH_VERSION" ]]; then
+    unalias -a
+    [ -f ~/.bashrc ] && source ~/.bashrc
   fi
 }
 

@@ -1,0 +1,21 @@
+macbook/install.sh
+  s_bb56893e3b10b1::t_aa566c37230aaf 46-51
+README.md
+  s_bb56893e3b10b1::t_aa566c37230aaf 106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8e231b253da9c3aa7c8271407e210944c83b09ad",
+  "prompts": {},
+  "sessions": {
+    "s_bb56893e3b10b1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23cbd-b575-7423-8ebb-f43a6e5bbf7d",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

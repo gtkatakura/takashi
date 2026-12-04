@@ -88,14 +88,12 @@ function checkip6() {
 }
 
 function reload() {
-  # Drop current aliases first: re-sourcing a file that defines `name() {`
-  # breaks when `name` is already an alias (e.g. Omarchy's ga() vs alias ga).
+  # Replace the shell with a fresh login shell: re-sourcing on top of the
+  # current one keeps removed functions, exports and duplicated PATH entries.
   if [[ -n "$ZSH_VERSION" ]]; then
-    unalias -m '*'
-    [ -f ~/.zshrc ] && source ~/.zshrc
+    exec zsh -l
   elif [[ -n "$BASH_VERSION" ]]; then
-    unalias -a
-    [ -f ~/.bashrc ] && source ~/.bashrc
+    exec "$BASH" -l
   fi
 }
 

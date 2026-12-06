@@ -76,7 +76,7 @@ bash <(curl -fsSL setup.gtkatakura.com/install.sh)
 
 - **HyprMac** (macOS) - Tiling window manager in the style of Hyprland: automatic layout, ten workspaces, keyboard-first
 - **Raycast** (macOS) - Productivity tool and launcher
-- **SuperWhisper** (macOS) - Voice-to-text transcription tool
+- **SuperWhisper** - Voice-to-text transcription tool (on Omarchy, the dictation backend for Super+Ctrl+X, F9 and Right Alt)
 - **Obsidian** (macOS) - Knowledge base and note-taking app
 - **Notion** (macOS) - All-in-one workspace for notes and collaboration
 - **Figma** (macOS) - Collaborative design tool

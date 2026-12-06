@@ -10,7 +10,7 @@ hl.config({
 })
 
 -- Omarchy binds Alt+Space to dictation when a dictation backend is installed,
--- which would also fire on every layout toggle. Dictation keeps Super+Ctrl+X, F9 and Right Alt.
+-- which would also fire on every layout toggle. Dictation keeps F9 and Right Alt.
 if o.dictation_installed and o.dictation_installed() then
   hl.unbind("ALT + SPACE")
 end

@@ -1,0 +1,23 @@
+README.md
+  s_1382cbdb64827d::t_ba307ab5754f81 106
+macbook/install.sh
+  s_1382cbdb64827d::t_f4bd9fe7f99438 84
+omarchy/install/terminal/app-grok.sh
+  s_1382cbdb64827d::t_1332c12b752eef 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2debabd93617a3561e7179ce1114d906b25d7564",
+  "prompts": {},
+  "sessions": {
+    "s_1382cbdb64827d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7494be9-ad2c-422e-84c1-c05c3f0799ff",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

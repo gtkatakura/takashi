@@ -1,0 +1,23 @@
+shared/install/terminal/set-claude-statusline.sh
+  s_cd6ef0913b2166::t_1abe2db0694aa9 4
+shared/install/terminal/set-agent-attribution.sh
+  s_cd6ef0913b2166::t_1abe2db0694aa9 17
+shared/install/terminal/set-agent-telemetry.sh
+  s_cd6ef0913b2166::t_1abe2db0694aa9 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fa2abf8d9042d6d09f78512706ed44cabceb2974",
+  "prompts": {},
+  "sessions": {
+    "s_cd6ef0913b2166": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc9b2eec-9a0e-4aea-b4bb-0e694d8203ec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

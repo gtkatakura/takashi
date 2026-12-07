@@ -88,6 +88,11 @@ mise use -g bun@latest
 # node first: opencode comes from npm. --yes accepts the build scripts opencode's package asks to run
 mise use -g node@latest
 mise use -g --yes claude@latest codex@latest antigravity-cli@latest pi@latest oh-my-pi@latest opencode@latest grok@latest
+
+# Install shared skills after node, bun and the coding agents are available.
+source ~/.local/share/takashi/shared/defaults/bash/utils.sh
+source ~/.local/share/takashi/shared/install/agent-skills.sh
+
 brew install gnupg
 brew install gh
 brew install rtk

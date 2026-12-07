@@ -1,0 +1,34 @@
+README.md
+  s_1382cbdb64827d::t_ba307ab5754f81 109
+omarchy/install/terminal/set-agent-skills.sh
+  s_cd6ef0913b2166::t_7f4f3dd84a5b01 2,4
+shared/install/agent-skills.sh
+  s_cd6ef0913b2166::t_7f4f3dd84a5b01 1-54
+macbook/install.sh
+  s_1382cbdb64827d::t_f4bd9fe7f99438 91-92,94-95
+  s_cd6ef0913b2166::t_23ec1d39e41bfe 93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c99582943a858e536ec82c7065cb1684c2935698",
+  "prompts": {},
+  "sessions": {
+    "s_1382cbdb64827d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b7494be9-ad2c-422e-84c1-c05c3f0799ff",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    },
+    "s_cd6ef0913b2166": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc9b2eec-9a0e-4aea-b4bb-0e694d8203ec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

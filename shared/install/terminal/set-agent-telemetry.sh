@@ -19,7 +19,7 @@
   set_json "$HOME/.gemini/antigravity-cli/settings.json" '.enableTelemetry = false'
 
   # Claude Code (keeps local OpenTelemetry CLAUDE_CODE_ENABLE_TELEMETRY untouched)
-  set_json "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" '.env.DISABLE_TELEMETRY = "1" | .env.DISABLE_ERROR_REPORTING = "1"'
+  set_json "$HOME/.claude/settings.json" '.env.DISABLE_TELEMETRY = "1" | .env.DISABLE_ERROR_REPORTING = "1"'
 
   # OpenCode (no separate usage telemetry; disable session sharing to opncd.ai)
   set_json "$config_home/opencode/opencode.json" '.share = "disabled"'

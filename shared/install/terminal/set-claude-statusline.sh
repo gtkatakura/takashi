@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Claude may only be installed later: it picks these settings up on its first run
-claude_dir=${CLAUDE_CONFIG_DIR:-$HOME/.claude}
+claude_dir=$HOME/.claude
 claude_settings=$claude_dir/settings.json
 
 mkdir -p "$claude_dir"

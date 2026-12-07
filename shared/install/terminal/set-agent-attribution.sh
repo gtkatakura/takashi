@@ -14,7 +14,7 @@
   }
 
   # Claude Code (empty strings hide the commit and PR attribution)
-  set_json "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" '.attribution.commit = "" | .attribution.pr = ""'
+  set_json "$HOME/.claude/settings.json" '.attribution.commit = "" | .attribution.pr = ""'
 
   # Cursor CLI
   set_json "$HOME/.cursor/cli-config.json" '.attribution.attributeCommitsToAgent = false | .attribution.attributePRsToAgent = false'

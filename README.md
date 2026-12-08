@@ -236,7 +236,7 @@ After installation, complete the setup with tasks in [MANUAL_SETUP.md](MANUAL_SE
 - Arch Linux with Hyprland compositor (Omarchy 4+)
 - Packages via Omarchy's `omarchy-pkg-add` / `omarchy-pkg-aur-add` (pacman, the `[omarchy]` repo and AUR), preferring prebuilt packages
 - Keyboard layouts and numpad bindings as Lua files loaded from Hyprland's `input.lua` / `bindings.lua`
-- Layers on top of Omarchy's defaults (starship prompt, ghostty terminal, Discord webapp, etc.)
+- Layers on top of Omarchy's defaults (starship prompt, ghostty terminal, etc.)
 - Many tools already provided by Omarchy (bat, eza, fzf, zoxide, lazygit, docker, mise, and Claude Code, Codex and gh via mise)
 
 ### macOS Features

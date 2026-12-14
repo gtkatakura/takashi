@@ -1,0 +1,21 @@
+shared/defaults/agents/skills/ci-tune/references/benchmark.md
+  s_c075d60a44a33b::t_c7296339495793 30-34
+shared/defaults/agents/skills/ci-tune/references/levers.md
+  s_c075d60a44a33b::t_44f69040a04c47 32,65-68,70,84-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a8437f826b38f1ce8980bdacaded0d549ca38ebf",
+  "prompts": {},
+  "sessions": {
+    "s_c075d60a44a33b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea0d94c0-992e-4e00-9349-7fe62d8015a4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

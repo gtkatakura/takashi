@@ -27,6 +27,11 @@ Real pull requests run both: cold on a PR's first run, after a lockfile change o
 - **Sharded jobs:** the slowest shard sets the wall. Report best, worst, median and spread (worst − best) per round; the spread shows the imbalance left to fix by re-sharding.
 - Keep negative results: a lever that made things slower stays in the record as reverted, with its numbers, so nobody tries it again blind.
 
+## Stacks of PRs
+
+- Each PR opens with one line: `Stack N of M, base #<below>`, the order of the whole stack, and where the cumulative table lives.
+- A lever that lost or did not pay is closed with its numbers and the reason ("5 heavy jobs per PR queued 3–4 min"), and its branch kept for a later try.
+
 ## Local benchmarks (hyperfine)
 
 - Check each command alone first: exit 0, expected output. A broken command looks fast. Never `--ignore-failure`.

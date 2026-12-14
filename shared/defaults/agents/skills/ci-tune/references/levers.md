@@ -29,6 +29,7 @@ Each lever has its **signal** (it applies), the **change**, the **gain** measure
   - Every job that compiles restores its flavor. A job that builds tools from source (lever 1 leftovers) compiles too: the seed also builds those tools, and the list of tools goes into the key.
   - Every job must compute the same key: keep the tool list as a constant in the shared action, never as an input given only to the seed job.
 - **Gain:** test jobs −40% to −60% (Unit 10m37s → 4m02s, Integration 9m15s → 5m39s, BDD 6m44s → 3m55s). Cold runs get **slower**: the seed compiles ~1,000 packages on 2 CPUs (~8 min) before any test starts, and the tests wait for it.
+- **Does not help:** linters that type-check from source (golangci-lint) still parse every dependency; give lint more CPUs or a faster linter instead.
 - **Guard — scope split:** build caches are not verified. Pull requests share one scope and may fall back to the default branch's; the default branch reads and writes only its own.
 - **Open:** on a miss, let the test jobs compile on their own while the seed fills the cache, so a cold run is no slower than before.
 
@@ -61,8 +62,12 @@ Each lever has its **signal** (it applies), the **change**, the **gain** measure
   - Production timeouts reached by tests: make them settable, keep the default.
   - Expensive hashing at its production cost (bcrypt `DefaultCost`, ~10× slower under `-race`): minimum cost in tests.
   - Fixed sleeps: wait on an observable signal.
+  - Mock servers that delay on purpose (WireMock mappings spreading a stream over 2 s): shorten the delay to what the test asserts.
+  - A config value in the wrong format makes boot retry (`REDIS_ADDR=redis://...` where `host:port` is expected: 3.3 s of retries per boot).
+  - Boot that downloads data from the internet (catalog sync): turn it off in tests; the test also stops depending on the network.
+  - Test dependencies started one after another (database, then mock server, then app): start them together.
   - Independent scenarios run serially: parallel subtests.
-- **Gain:** one Unit suite 891 s → 653 s; an E2E poll fix −51%.
+- **Gain:** one Unit suite 891 s → 653 s; an E2E poll fix −51%; an integration suite 81.7 s → 46.0 s from a profiling pass (one test 18.7 s → 5.7 s was 3,000 read-only queries run serially with the process 57% idle).
 - **Guard:** reintroduce the bug a test guards and watch it fail. Keep tight-timing tests serial.
 
 ## 8. Dead and duplicated work
@@ -75,6 +80,13 @@ Each lever has its **signal** (it applies), the **change**, the **gain** measure
   - Per-shard installs of what a published image already has: browser E2E shards installing Playwright's system packages took 2m45s to 19m18s each, against ~2m40s of tests.
 - **Change:** compute coverage from the existing profile, or collect it only in a job that publishes it; run browser tests inside the official Playwright image (`container:` or `docker run`); start only the services the test uses; call or delete dead groups.
 - **Gain:** dropping unread coverage and raising Jest's `workerIdleMemoryLimit` (512MB → 1GB, fewer worker restarts) took a 5-shard unit suite from 16m06s to 9m03s median shard, and its slowest shard from 20m27s to 12m27s.
+
+## 9. Third-party images and downloads from your own registry
+
+- **Signal:** jobs pull images from Docker Hub or MCR, run `playwright install --with-deps`, `apt-get install`, or download browsers and binaries from a CDN on every run; failures like `429 Too Many Requests` or slow, variable setup steps.
+- **Change:** mirror each image into the organization's registry (a list file plus a sync workflow in a shared repository), and pull from there. Run the job inside the image (`container:`, or a script with `docker run --network host --ipc host --init --user $(id -u)`, the repo mounted at the same path, and the toolchain binary mounted when the image lacks it).
+- **Gain:** removes the anonymous pull limit and the apt and CDN variance (per-shard installs of 2m45s to 19m18s became one image pull).
+- **Guard:** the image tag must match the package version (`@playwright/test` 1.63.0 ↔ `playwright:v1.63.0-noble`); a version bump mirrors the new tag first, or the pull fails.
 
 ## Splitting what remains
 

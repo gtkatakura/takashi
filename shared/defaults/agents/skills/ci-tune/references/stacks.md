@@ -47,6 +47,30 @@ The default branch alone writes the cache of the project's own compiled code (le
 
 Measured: a pinned Jest cache took 60 suites from 52.4 s cold to 46.0 s warm locally (−12%). It is a quick win, smaller than removing unread coverage, so measure it in CI before claiming more.
 
+## Test runners
+
+| Runner | What it can cache | Affected-only | Notes |
+|---|---|---|---|
+| Jest | transform cache (`cacheDirectory`; default under the OS temp dir, so pin it to the repo and cache it) | `--changedSince=origin/main`, `--onlyChanged` | `--shard=i/n` splits by file; `workerIdleMemoryLimit` trades restarts for memory |
+| Vitest | result data used to order runs (failed and slow files first), in Vite's `cacheDir` (`node_modules/.vite/vitest`); transforms are redone each run | `--changed origin/main` | `--shard=i/n`; the dependency pre-bundle (`node_modules/.vite`) is worth caching with the lockfile key |
+| Bun test | the runtime transpiler cache (`BUN_RUNTIME_TRANSPILER_CACHE_PATH`; it only stores large files) | no built-in changed filter that we know of: select affected packages with Turborepo or Nx | fast to start; the cache matters little, affected selection matters more |
+| go test | test results in `GOCACHE`: an unchanged package with unchanged inputs prints `(cached)` and does not run | the result cache is the selection | `-count=1` turns it off: remove it unless a test reads state Go cannot see. Restoring the default branch's build cache (lever 4) replays unchanged packages on PRs |
+| pytest | `.pytest_cache` (last failed: `--lf`, `--ff`) | `pytest-testmon` selects tests whose covered code changed | `pytest-xdist` (`-n auto`) for parallel runs |
+| Gradle (JUnit) | test task outputs in the build cache: an up-to-date task does not run | build cache plus `--build-cache` | needs `org.gradle.caching=true` |
+
+Check the current docs of the version in use: these flags move between releases.
+
+## Finding the cache of any tool
+
+For a tool not listed, answer four questions before adding a cache step:
+
+1. **Does it cache, and what?** Transforms or compiles (saves CPU), results (skips the run), order or last failures (saves little time), downloads (saves network). Search its docs for `cache`, `--cache`, `cacheDir`, `incremental`, `changed`, `affected`.
+2. **Where does it write?** A default under the OS temp dir or the home dir is empty on every ephemeral runner: pin it inside the workspace or cache that exact path.
+3. **What invalidates an entry?** Content hashes are safe to share between runs; file times are not (checkout resets them: use the content mode, as ESLint's `--cache-strategy content`). Put the tool version, its config hash and the lockfile in the key.
+4. **Can it run only what changed?** A changed-files or affected flag, or a monorepo tool's selection, skips work outright; a cache only makes the work cheaper.
+
+Then measure cold against warm locally first; a cache that saves less than its restore time is removed.
+
 ## Cache backend: GitHub cache or S3
 
 Every cache above works on either backend; the key design does not change.

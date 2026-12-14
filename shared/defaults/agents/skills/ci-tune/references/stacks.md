@@ -10,6 +10,11 @@ Levers 2 to 4 in `levers.md` follow one pattern for every stack. This file maps 
 4. **Install in frozen mode after every restore.** It is the guard: a restored entry that disagrees with the lockfile fails or re-downloads instead of being used.
 5. **Compiled output is a second cache,** with the toolchain version in the key and a scope split: pull requests read the default branch's entry and write their own; the default branch writes only its own.
 6. **Same key in every job.** Compute it in one shared action, from files every job has; never from an input only the seed job gets.
+7. **Pull requests start warm from the default branch.** The GitHub cache lets a pull request read the default branch's entries (never a sibling PR's). So:
+   - The workflow also runs on `push` to the default branch, and the seed saves there. A workflow that runs only on `pull_request` gives every new PR a cold first run, because nothing it can read was ever saved.
+   - Dependency caches carry no ref in the key: a PR with the default branch's lockfile hits the default branch's entry on its first run. A PR is cold only when it changes the lockfile.
+   - Compiled and tool caches restore the exact key first, then the default branch's latest by prefix (`restore-keys`, same lockfile hash), and only the default branch saves them (rule 5, lever 4 in `levers.md`).
+   - On S3 there is no ref scoping: put `main` and `pr` in the key and restore `pr` then `main` by hand.
 
 ## Package managers
 

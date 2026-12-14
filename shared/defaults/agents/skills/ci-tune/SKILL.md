@@ -1,6 +1,6 @@
 ---
 name: ci-tune
-description: Make a repository's CI faster without losing coverage — baseline from the jobs API, match the repo against a catalog of levers (pinned tool binaries, dependency and compiled-dependency caches, runners, tests that wait, dead work), estimate before building, ship one lever per stacked draft PR, and prove each gain with a cold and warm benchmark table in the PR description. Works on one repo or a fleet. Use for "deixa o CI mais rápido", "otimiza o pipeline", "por que o CI demora?", "tuning de CI/CD", "quanto ganha com cache?", or before touching a slow GitHub Actions workflow.
+description: Make a repository's pull request CI faster without losing coverage — baseline the workflow that gates a pull request from the jobs API, match the repo against a catalog of levers, build the certain ones first (caches warmed from the default branch, dead work, then sharding if the warm run is still slow) and leave machine-dependent tuning (worker counts, memory limits, bigger runners) to a second round, estimate before building, ship one lever per stacked draft PR, and prove each gain with a cold and warm benchmark table in the PR description. Works on one repo or a fleet. Use for "deixa o CI mais rápido", "otimiza o pipeline", "por que o CI demora?", "tuning de CI/CD", "quanto ganha com cache?", or before touching a slow GitHub Actions workflow.
 metadata:
   kind: workflow
 ---
@@ -8,6 +8,10 @@ metadata:
 # Tune CI
 
 **Tune = measure, change one lever, measure again.** A number without a baseline on the same base commit, the same runner and the same cache state is not a result.
+
+**Scope: the pull request workflow.** What a developer waits on before merging is the workflow that runs on `pull_request`. Deploy, release, nightly and other workflows on a push to the default branch are out of scope unless the user asks for them. The one exception is a cache seed on the default branch: pull requests read the default branch's caches, so its push run is what keeps them warm (`stacks.md`, rule 7).
+
+**Two rounds.** The first builds only what pays on any machine: caches, dead work, then sharding if the warm run is still slow. Tuning that depends on the machine (worker counts such as Jest `maxWorkers`, `go test -p`, pytest `-n`; memory limits such as `workerIdleMemoryLimit`; bigger runners) and changes to test and application code go to a second round, proposed only after the first is measured.
 
 ## References
 
@@ -26,6 +30,8 @@ metadata:
 ```bash
 python3 scripts/ci-times.py OWNER/REPO --workflow <pull request workflow file> --runs 5
 ```
+
+- Only runs triggered by `pull_request` count: the script's default `--event`. Runs of the same workflow on a push to the default branch have other jobs and a seeded cache, so they are not the baseline.
 
 - Per run, three numbers: **wall** (first job created → last job completed), **machine** (sum of job durations), **queue** (sum of each job's wait for a runner). Medians over 5 successful runs, plus per-job and per-step medians.
 - Name the **critical path**: the chain of `needs` ending in the slowest job. It is what the developer waits on.
@@ -48,22 +54,23 @@ The step name hides the cause. For each step over a minute on the critical path,
 Read `references/levers.md`. For every lever, grep workflows, composite actions, Makefile and its includes, tool manifests and scripts for its **signal**, and attach the phase seconds from step 2 it would cut.
 
 - Per applying lever, estimate each affected step as a range (low, high) from the gains in the catalog. Recompute each job; the slowest is the new wall.
-- Build **quick wins first**, in this order, each still measured:
-  1. Cache-only changes that touch no code: pinned tool binaries, the lockfile-keyed dependency cache, and the tools' own caches (Jest, ESLint, Prettier, `tsbuildinfo`, Next.js, Turborepo; table in `stacks.md`).
-  2. Dead work that is a one-line config change: unread coverage, duplicate test runs, jobs on the wrong pool.
-  3. Structural caches with a seed job (compiled dependencies), which need the cold-path check.
-  4. Test and code changes (waiting tests), and runner moves.
+- **First round**, in this order, each still measured:
+  1. Cache-only changes that touch no code: pinned tool binaries, the lockfile-keyed dependency cache, and the tools' own caches (Jest, ESLint, Prettier, `tsbuildinfo`, Next.js, Turborepo; table in `stacks.md`). Every cache a pull request uses must be warmed from the default branch (`stacks.md`, rule 7).
+  2. Dead work that is a one-line config change: unread coverage, duplicate test runs, images and services the test does not use.
+  3. Structural caches with a seed job (compiled dependencies, own-code build), which need the cold-path check.
+  4. Sharding, only if the **warm** wall is still above what the user wants after 1 to 3: split the slowest test job by measured time (`levers.md`, Sharding). Sharding before the caches makes every shard pay the install and compile again.
+- **Second round**, proposed after the first round's tables, never mixed into it: worker counts and memory limits, runner size and pool moves, and changes to test and application code (tests that wait). Their gain depends on the runner's CPUs and memory and on the code, so each needs its own benchmark on the runner it will run on.
 - Inside each group, rank by seconds removed from the critical path, then by machine minutes.
 - Check the estimate against step 2: a lever that cuts compile time does nothing for a job whose time is test runs or waits.
 - In a fleet, group repos by workflow shape (same jobs, same setup actions): one shape, one implementation, piloted on one repo.
 
-**Done when** every lever is marked `applies` (file:line of its signal, seconds at stake), `done` or `n/a` (why), and the user has the ranked table and chose what to build.
+**Done when** every lever is marked `applies` (file:line of its signal, seconds at stake, first or second round), `done` or `n/a` (why), and the user has the ranked table and chose what to build.
 
 ### 4. One lever per pull request
 
 - One draft PR per lever, stacked, so each review shows its own diff and each CI run shows the cumulative effect. Name each stage after what it adds ("+ tool binaries", "+ module cache"), never a letter.
 - A tool swap gets a **parity base** first: one PR bumps the old tool to the version the new one targets, and the swap goes on top. The comparison is then the tool alone.
-- Keep `runs-on` unchanged in a PR that measures something else; a runner move is its own PR.
+- Keep `runs-on`, worker counts and memory limits unchanged in a first-round PR; a change to any of them is a second-round PR of its own.
 - Put cache and tool logic in the shared actions of `references/actions.md`, never inline in a workflow.
 - Ship the lever's **guard** from `levers.md` in the same PR.
 - Check each cache in a consumer job's log: `Cache restored from key:` with the key you expect. A green run proves nothing about a cache (`continue-on-error` hides every miss).

@@ -6,6 +6,7 @@ Each one passed CI green while doing the wrong thing, or broke a run in a way th
 
 - **`continue-on-error` on a cache step hides every failure.** Read a consumer job's log for `Cache restored from key:` before claiming a cache works.
 - **Retired cache API.** Actions bundling `@actions/cache` 3.x (for example the `runs-on/cache` v4 fallback to the GitHub cache when no S3 bucket is set) fail on GitHub-hosted runners: `Failed to restore: Cache service responded with 400`, `Our services aren't available right now`. Use `actions/cache/{restore,save}` v5 or later there.
+- **No run on the default branch, so no warm cache for anyone.** A workflow that runs only on `pull_request` saves its caches in each PR's own scope, which no other PR can read: every new PR starts cold. Add `push` to the default branch so it seeds what PRs read.
 - **GitHub cache is ref-scoped.** A stacked PR cannot read what the PR below it saved; each stage seeds its own entry on its first run. Count that when reading a stage's first run.
 - **A key already saved without the new content.** Adding tools to a seed without changing the key: the lookup hits the old entry and the seed never runs. Put the hash of everything the seed adds into the key.
 - **Different keys per job.** An input given only to the seed job (a tool list, a flag) makes the seed's key differ from the consumers' keys: every restore misses. Compute the key in one shared action from the same inputs everywhere.

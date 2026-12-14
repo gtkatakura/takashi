@@ -95,6 +95,26 @@ Each lever has its **signal** (it applies), the **change**, the **gain** measure
   - The image's architecture matches the runner's.
 - **Guard:** the image tag must match the package version (`@playwright/test` 1.63.0 ↔ `playwright:v1.63.0-noble`); a version bump mirrors the new tag first, or the pull fails.
 
+## 10. Run only what changed, and replay what did not
+
+Two separate mechanisms; use both.
+
+- **Affected only (skip work).** Run tasks only for the packages a PR touches and their dependents:
+  - Turborepo: `turbo run lint test build --affected` (2.1+; compares against the base branch, `TURBO_SCM_BASE` overrides it), or `--filter='...[origin/main]'`. Checkout needs enough history for the merge base (`fetch-depth: 0`, or fetch the base branch).
+  - Nx: `nx affected -t lint test build`.
+  - Jest without a monorepo tool: `--changedSince=origin/main` runs only tests related to changed files.
+  - Guard: the default branch and release builds run everything; a change to the root config, lockfile or CI files counts as touching every package (Turborepo's `globalDependencies`).
+- **Task cache (replay).** A task whose inputs hash the same replays its outputs and logs instead of running:
+  - `turbo.json` declares, per task, the `outputs` (build dirs; `[]` for lint and tests, `coverage/**` if tests write it), `inputs` when narrower than the package, and every env var that changes the result (`env`, `globalEnv`). An undeclared env var gives a wrong hit; an undeclared output replays nothing.
+  - Tests are cacheable too: an unchanged package replays its test log.
+  - Read the hashes before trusting hits: `turbo run test --dry=json` or `--summarize` shows each task's inputs and why it missed.
+  - Never cache tasks with side effects (deploy, publish, migrations): `"cache": false`.
+- **Where the task cache lives** (pick one; the backend comparison is in `stacks.md`):
+  - Local cache in the CI cache: save `.turbo/cache` (or `cacheDir`) with key `turbo-<os>-<hash(lockfile)>-<sha>` and restore by prefix. Simplest; works with the GitHub cache, but each job downloads the whole directory.
+  - Remote cache: Turborepo fetches only the artifacts of the tasks it runs. Point it with `TURBO_API`, `TURBO_TOKEN`, `TURBO_TEAM` at Vercel, or at a self-hosted server backed by S3 (the open-source `turborepo-remote-cache` server, or an action that starts it for the job), or at a local proxy to the GitHub cache (`rharkor/caching-for-turbo`).
+  - Guard: pull requests read and the default branch writes (`--cache=local:rw,remote:r` on PRs in Turborepo 2), or sign artifacts (`remoteCache.signature: true` with `TURBO_REMOTE_CACHE_SIGNATURE_KEY`), so a PR cannot plant an artifact main will replay.
+- **Gain:** a PR touching one package runs that package's tasks and replays the rest; measure with the task summary (cached versus executed count) and the job time.
+
 ## Splitting what remains
 
 After levers 2–4, the critical path is usually a test job. Shard it by measured per-package time across runners and merge coverage in a small final job. Sharding before lever 3 makes every shard pay the compile again.

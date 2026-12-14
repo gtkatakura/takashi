@@ -39,13 +39,29 @@ Levers 2 to 4 in `levers.md` follow one pattern for every stack. This file maps 
 | Next.js | `.next/cache` | Next version, lockfile |
 | Jest | the transform cache. Its default `cacheDirectory` is under the OS temp dir, so an ephemeral runner starts empty every run: pin it (`cacheDirectory: '<rootDir>/.jest-cache'`) and cache that path | Jest version, Jest and Babel/SWC config hash, lockfile; prefix restore so a config change still restores a near entry |
 | ESLint, Prettier | `--cache` files (`.eslintcache`, `node_modules/.cache/prettier`); ESLint needs `--cache-strategy content` in CI, because checkout resets file times | tool version, config hash |
-| Turborepo, Nx | their task cache (local dir or remote cache) | handled by the tool's own hashing |
+| Turborepo, Nx | their task cache: local dir in the CI cache, or a remote cache (lever 10 in `levers.md`) | handled by the tool's own hashing; declare outputs and env vars |
 | Native Node addons | `node_modules` of the packages that run `node-gyp` | Node ABI (`node -p process.versions.modules`), OS, arch |
 | Docker | BuildKit layer cache (`--cache-from`/`--cache-to`, `type=gha` or a registry) | Dockerfile and context hashes, handled by BuildKit |
 
 The default branch alone writes the cache of the project's own compiled code (lever 4); pull requests only read it. Tool caches keyed by file content (Jest, ESLint `content`) follow the same rule.
 
 Measured: a pinned Jest cache took 60 suites from 52.4 s cold to 46.0 s warm locally (−12%). It is a quick win, smaller than removing unread coverage, so measure it in CI before claiming more.
+
+## Cache backend: GitHub cache or S3
+
+Every cache above works on either backend; the key design does not change.
+
+| | GitHub cache (`actions/cache` v5+) | S3 (a cache action with an S3 backend, or a Turborepo remote cache server on S3) |
+|---|---|---|
+| Setup | none | a bucket, a lifecycle rule to expire entries, credentials or an IAM role for the runners |
+| Size | 10 GB per repository, least recently used evicted | no limit beyond the bucket's cost |
+| Scope | per ref: a PR reads its own and the default branch's entries, never a sibling PR's | none: scope lives in the key (`pr`/`main`), and anyone with write access can write any key |
+| Speed | good on GitHub-hosted runners; from self-hosted runners it crosses the internet | fast from self-hosted runners in the same cloud region |
+| Pick it when | GitHub-hosted runners, small caches, no infra team | self-hosted runners in the cloud, large caches (compiled output, Turborepo artifacts), several jobs reading the same entries |
+
+- Start on the GitHub cache: it needs no infra. Move to S3 when the 10 GB limit evicts entries you still use, or when restore time from self-hosted runners shows on the critical path.
+- With S3, give the credentials only to the cache steps (step `env`), never `$GITHUB_ENV`, and put the scope in every key.
+- Check each restore in a consumer job's log on either backend: a failing backend with `continue-on-error` looks like a green run.
 
 ## Choosing for a new stack
 

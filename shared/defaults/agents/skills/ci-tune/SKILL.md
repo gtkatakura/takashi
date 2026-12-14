@@ -15,6 +15,7 @@ metadata:
 |---|---|
 | Step 2 onwards: each lever with its signal, change, measured gain and guard | `references/levers.md` |
 | Step 3 and 4, any cache: store path, key, frozen install and compiled output per stack (npm, Yarn, pnpm, Bun, pip, uv, Go, Cargo, Gradle, Docker...) | `references/stacks.md` |
+| Step 4, writing the workflow: the shared composite actions (`setup-tools`, `install-<ecosystem>-deps`), their modes, plan step and secret handling | `references/actions.md` |
 | Step 5: what one sample is, cold versus warm, noise, the table | `references/benchmark.md` |
 | Before pushing a workflow change, and when a number looks wrong | `references/pitfalls.md` |
 
@@ -58,6 +59,7 @@ Read `references/levers.md`. For every lever, grep workflows, composite actions,
 - One draft PR per lever, stacked, so each review shows its own diff and each CI run shows the cumulative effect. Name each stage after what it adds ("+ tool binaries", "+ module cache"), never a letter.
 - A tool swap gets a **parity base** first: one PR bumps the old tool to the version the new one targets, and the swap goes on top. The comparison is then the tool alone.
 - Keep `runs-on` unchanged in a PR that measures something else; a runner move is its own PR.
+- Put cache and tool logic in the shared actions of `references/actions.md`, never inline in a workflow.
 - Ship the lever's **guard** from `levers.md` in the same PR.
 - Check each cache in a consumer job's log: `Cache restored from key:` with the key you expect. A green run proves nothing about a cache (`continue-on-error` hides every miss).
 

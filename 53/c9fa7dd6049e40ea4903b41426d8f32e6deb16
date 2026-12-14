@@ -1,0 +1,21 @@
+shared/defaults/agents/skills/ci-tune/references/levers.md
+  s_c075d60a44a33b::t_ab994cf95bb934 98-117
+shared/defaults/agents/skills/ci-tune/references/stacks.md
+  s_c075d60a44a33b::t_7403e915aca671 42,50-65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "53c9fa7dd6049e40ea4903b41426d8f32e6deb16",
+  "prompts": {},
+  "sessions": {
+    "s_c075d60a44a33b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea0d94c0-992e-4e00-9349-7fe62d8015a4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

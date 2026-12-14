@@ -49,7 +49,7 @@ Each lever has its **signal** (it applies), the **change**, the **gain** measure
 
 - **Signal:** CPU-bound jobs on the critical path on small runners, jobs billed per minute on hosted runners, tools sized by `nproc`.
 - **Change:** read the real CPUs from the cgroup (`cat /sys/fs/cgroup/cpu.max`; `nproc` reports the node). Move only critical-path jobs to a bigger pool, after the caches.
-- **Gain:** a cold compile 6m51s on 2 CPUs → 2m06s on 8.
+- **Gain:** a cold compile 6m51s on 2 CPUs → 2m06s on 8. In the other direction, moving a 6-second orchestration job off a busy heavy pool removed ~1.5 min of queue per run: the job had waited, not computed.
 - **Guard:** the bigger pool queues. Five heavy jobs per PR queued 3–4 min with several PRs open; two or three queued 12–17 s. Watch queue time, not only wall.
 
 ## 7. Tests that wait instead of compute
@@ -71,7 +71,10 @@ Each lever has its **signal** (it applies), the **change**, the **gain** measure
   - The suite runs twice: a coverage tool that runs the tests again per package after the test run already wrote a profile (`package-coverage -c` runs `go test -coverprofile` in every package, without `-short`: ~6.5 of a 14-minute job).
   - A smoke test that pulls images it does not use (UI tools: grafana, kafka-ui, redis-commander, dashboards) or builds its image without a build cache.
   - Test registration functions nothing calls; a deploy that re-runs tests the PR already gated; report-only jobs on a pool that gating jobs need.
-- **Change:** compute coverage from the existing profile; start only the services the test uses; call or delete dead groups.
+  - Coverage collected on every CI shard that nothing reads (Jest `--coverage` in `test:ci`).
+  - Per-shard installs of what a published image already has: browser E2E shards installing Playwright's system packages took 2m45s to 19m18s each, against ~2m40s of tests.
+- **Change:** compute coverage from the existing profile, or collect it only in a job that publishes it; run browser tests inside the official Playwright image (`container:` or `docker run`); start only the services the test uses; call or delete dead groups.
+- **Gain:** dropping unread coverage and raising Jest's `workerIdleMemoryLimit` (512MB → 1GB, fewer worker restarts) took a 5-shard unit suite from 16m06s to 9m03s median shard, and its slowest shard from 20m27s to 12m27s.
 
 ## Splitting what remains
 

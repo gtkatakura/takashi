@@ -24,6 +24,8 @@ Real pull requests run both: cold on a PR's first run, after a lockfile change o
 - **Drop samples that failed outside the change** and rerun that side. Detect them from the failed jobs' logs: `429 Too Many Requests`, `toomanyrequests`, `create container: context deadline exceeded`, `Cannot connect to the Docker daemon`, `resource_exhausted: too many requests`. A sample whose test job died early on a registry limit shows a short, false wall time.
 - **Benchmark at most 2 repositories at a time.** More overloads the runner pool (queue enters the wall) and the shared outbound IP's registry quota (every side's legs pull images at once). When a limit persists, pause: each rerun spends more quota, and other teams' CI shares it.
 - One table per runner pool, never a mix.
+- **Sharded jobs:** the slowest shard sets the wall. Report best, worst, median and spread (worst − best) per round; the spread shows the imbalance left to fix by re-sharding.
+- Keep negative results: a lever that made things slower stays in the record as reverted, with its numbers, so nobody tries it again blind.
 
 ## Local benchmarks (hyperfine)
 

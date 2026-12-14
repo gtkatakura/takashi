@@ -17,6 +17,7 @@ One action per stage and ecosystem: `setup-tools`, `install-go-deps`, `install-n
 
 - Input `tools:` lists only the binaries this job runs (`tools: go gotestsum`), and the action installs exactly those from the manifest.
 - Make targets check their tool with an `ensure-tool.sh <binary>...` that looks at PATH and never installs. In CI a missing tool fails and names the job's `tools` list; locally it asks for `mise install`.
+- **Package-manager agnostic.** The manifest defines the manager's commands once (Mise `[env]`: `PM_INSTALL`, `PM_RUN`, `PM_EXEC`), the action exports them, and workflows call `$PM_INSTALL` and `$PM_RUN <script>`, never `yarn`, `npm` or `bun` directly. The dependency key hashes every lockfile name the repo could have (`hashFiles('yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'package-lock.json')`). Moving a monorepo from Yarn 1 to Bun then touched 5 CI files (+9 −9) instead of 25 (+111 −132).
 - It checks the toolchain version against the project's own pin (`go.mod`'s `go` line, `engines`, `.python-version`) and fails on a mismatch.
 
 ## `install-<ecosystem>-deps`: the interface

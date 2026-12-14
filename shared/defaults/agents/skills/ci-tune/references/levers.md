@@ -1,0 +1,88 @@
+# CI levers
+
+Each lever has its **signal** (it applies), the **change**, the **gain** measured where it was applied (Go services on GitHub Actions, 2-CPU self-hosted runners unless noted), and the **guard** that keeps it safe. Ordered by yield per hour of work. Go specifics are at the end; the ideas carry to any language with a package cache and a build cache.
+
+## 1. Tools as pinned release binaries
+
+- **Signal:** a tool compiled from source in CI (`go install`, `cargo install`, `pip install` of a CLI, `npm i -g`), `@latest` anywhere, or a tool version in the workflow that differs from the Makefile or the tool manifest.
+- **Change:** pin each tool that publishes release binaries in one manifest with checksums (Mise: `mise.toml` with the `github:` or `aqua:` backend, `mise.lock`, `MISE_LOCKED=1`), at the version CI uses today. One `setup-tools` action; each job lists only the tools it runs. A tool with no release binary (private, built with a token) stays installed by script, and lever 4 caches its build.
+- **Gain:** a linter 93.6 s (compiled) → 4.7 s cold, 1.3 s warm. A generate job lost ~4.5 min of compiling `buf`. Removes version drift.
+- **Guard:** same version as today, so output does not change; a version bump is its own PR.
+
+## 2. Dependency cache keyed by the lockfile, seeded once per run
+
+- **Signal:** every job downloads dependencies, or a setup action's built-in cache (`actions/setup-go` `cache: true`, `setup-node` `cache:`) saves from pull requests into a ref-scoped cache.
+- **Change** (paths, keys and guards per package manager in `stacks.md`):
+  - A `dependencies` job runs first. Key: `<lang>-deps-<os>-<hash(lockfile)>`, no ref. `lookup-only`: on a hit it exits in seconds; on a miss it downloads and saves.
+  - Consumers `needs: dependencies` with `if: ${{ !cancelled() }}`, restore the same key, and download on a miss with a `::warning::`.
+  - Cache the downloaded archives, not the unpacked tree (Go: `$GOMODCACHE/cache/download`): restore plus verify 29 s → 5–6 s.
+  - Turn off the setup action's own cache.
+  - A job that only formats files and reads no dependencies does not wait for this job. Check before cutting it: a Makefile that evaluates `$(shell go list ./...)` on every call reads modules in every target.
+- **Guard:** verify after every restore against the lockfile (`go mod verify`, `npm ci`, `pip install --require-hashes`).
+
+## 3. Compiled third-party dependencies, per build flavor
+
+- **Signal:** jobs compile on a cold build cache, and third-party packages are most of the compile (~70% in a Go service).
+- **Change** (what compiled output each stack can cache in `stacks.md`):
+  - Key: `<lang>-deps-build-<os>-<arch>-<toolchain version>-<hash(tags)>-<flavor>-<scope>-<hash(lockfiles)>`. Flavor is anything that changes object code for every package (Go `-race`).
+  - The `dependencies` job looks up each flavor; a matrix leg compiles only the missing ones and saves.
+  - Every job that compiles restores its flavor. A job that builds tools from source (lever 1 leftovers) compiles too: the seed also builds those tools, and the list of tools goes into the key.
+  - Every job must compute the same key: keep the tool list as a constant in the shared action, never as an input given only to the seed job.
+- **Gain:** test jobs −40% to −60% (Unit 10m37s → 4m02s, Integration 9m15s → 5m39s, BDD 6m44s → 3m55s). Cold runs get **slower**: the seed compiles ~1,000 packages on 2 CPUs (~8 min) before any test starts, and the tests wait for it.
+- **Guard — scope split:** build caches are not verified. Pull requests share one scope and may fall back to the default branch's; the default branch reads and writes only its own.
+- **Open:** on a miss, let the test jobs compile on their own while the seed fills the cache, so a cold run is no slower than before.
+
+## 4. Own-code build cache, written by the default branch only
+
+- **Signal:** the module's own packages still compile in every job after lever 3.
+- **Change:** one cache per set of build flags. The seeding job saves on a push to the default branch, as its last step, only when it passed. Key carries the ISO week (`date -u +%G-%V`); pull requests restore by prefix and never save.
+- **Gain:** shows only on pull requests opened after the default branch seeded; inside the PR that adds it, it is noise.
+- **Guard:** only the default branch writes, so a crafted entry from a PR cannot pass a test or hide a lint finding.
+
+## 5. Cache backend
+
+- **Signal:** many large caches on self-hosted runners (GitHub cache: 10 GB per repo, eviction), or cloud credentials written to `$GITHUB_ENV` for a cache step.
+- **Change:** an S3-backed cache action on self-hosted runners, credentials as step `env` on the cache steps only. On GitHub-hosted runners use `actions/cache/{restore,save}` v5 or later.
+- **Guard:** S3 keys have no ref scoping: scope lives in the key. See `pitfalls.md` for the silent v4 fallback failure.
+
+## 6. Runners
+
+- **Signal:** CPU-bound jobs on the critical path on small runners, jobs billed per minute on hosted runners, tools sized by `nproc`.
+- **Change:** read the real CPUs from the cgroup (`cat /sys/fs/cgroup/cpu.max`; `nproc` reports the node). Move only critical-path jobs to a bigger pool, after the caches.
+- **Gain:** a cold compile 6m51s on 2 CPUs → 2m06s on 8.
+- **Guard:** the bigger pool queues. Five heavy jobs per PR queued 3–4 min with several PRs open; two or three queued 12–17 s. Watch queue time, not only wall.
+
+## 7. Tests that wait instead of compute
+
+- **Signal:** a slow package whose CPU profile is mostly idle, single tests over 10 s, tests skipped after a timeout.
+- **Change, most frequent first:**
+  - A test that waits for an external process and then skips (a headless browser that hangs: 120 s, then `SKIP`): skip it up front with `testing.Short()` (or the runner's equivalent) when CI passes `-short`.
+  - Client retries and backoff against a closed port: no retries in test clients.
+  - Production timeouts reached by tests: make them settable, keep the default.
+  - Expensive hashing at its production cost (bcrypt `DefaultCost`, ~10× slower under `-race`): minimum cost in tests.
+  - Fixed sleeps: wait on an observable signal.
+  - Independent scenarios run serially: parallel subtests.
+- **Gain:** one Unit suite 891 s → 653 s; an E2E poll fix −51%.
+- **Guard:** reintroduce the bug a test guards and watch it fail. Keep tight-timing tests serial.
+
+## 8. Dead and duplicated work
+
+- **Signal, as found:**
+  - The suite runs twice: a coverage tool that runs the tests again per package after the test run already wrote a profile (`package-coverage -c` runs `go test -coverprofile` in every package, without `-short`: ~6.5 of a 14-minute job).
+  - A smoke test that pulls images it does not use (UI tools: grafana, kafka-ui, redis-commander, dashboards) or builds its image without a build cache.
+  - Test registration functions nothing calls; a deploy that re-runs tests the PR already gated; report-only jobs on a pool that gating jobs need.
+- **Change:** compute coverage from the existing profile; start only the services the test uses; call or delete dead groups.
+
+## Splitting what remains
+
+After levers 2–4, the critical path is usually a test job. Shard it by measured per-package time across runners and merge coverage in a small final job. Sharding before lever 3 makes every shard pay the compile again.
+
+## Go specifics
+
+- Cache `$GOMODCACHE/cache/download` only; run `go mod verify` after restore, and `go mod download` before a linter that does not download modules itself.
+- Compile the dependency set with `go list -deps -test -tags <all tags>`, skipping `.ForTest` variants and the module's own packages.
+- Never set `GOFLAGS=-mod=mod` in CI or a seed: on an untidy `go.mod` it rewrites the file. The default `-mod=readonly` works.
+- Locally, match `go.mod`'s Go with `mise exec go@<version> --` and `GOTOOLCHAIN=local`.
+- `GOPRIVATE` matching is case-sensitive: list every casing the module paths use (`github.com/Org` and `github.com/org`).
+</content>
+</invoke>

@@ -1,0 +1,41 @@
+shared/defaults/agents/skills/ci-tune/references/benchmark.md
+  s_c075d60a44a33b::t_dc19adb1660065 1-55
+shared/defaults/agents/skills/ci-tune/references/levers.md
+  s_c075d60a44a33b::t_256826616cc63b 1-88
+README.md
+  s_cd6ef0913b2166::t_9982523f30a65f 109
+shared/defaults/agents/skills/ci-tune/references/stacks.md
+  s_c075d60a44a33b::t_076f95e6b3c267 1-54
+shared/defaults/agents/skills/ci-tune/SKILL.md
+  s_c075d60a44a33b::t_212cf55fb4854e 1-94
+shared/defaults/agents/skills/ci-tune/references/pitfalls.md
+  s_c075d60a44a33b::t_dc15f2102220f1 1-34
+shared/defaults/agents/skills/ci-tune/scripts/ab-table.py
+  s_c075d60a44a33b::t_eac43c143cad70 1-99
+shared/defaults/agents/skills/ci-tune/scripts/ci-times.py
+  s_c075d60a44a33b::t_5e5d3be33dced9 1-104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "da4ce306c26da322362c01d8f966035870be8aa7",
+  "prompts": {},
+  "sessions": {
+    "s_c075d60a44a33b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea0d94c0-992e-4e00-9349-7fe62d8015a4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    },
+    "s_cd6ef0913b2166": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bc9b2eec-9a0e-4aea-b4bb-0e694d8203ec",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

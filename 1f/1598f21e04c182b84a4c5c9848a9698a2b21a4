@@ -1,0 +1,23 @@
+shared/defaults/agents/skills/ci-tune/SKILL.md
+  s_c075d60a44a33b::t_842a9bfa0cf90f 51-56
+shared/defaults/agents/skills/ci-tune/references/levers.md
+  s_c075d60a44a33b::t_93c7d38317a188 89-95
+shared/defaults/agents/skills/ci-tune/references/stacks.md
+  s_c075d60a44a33b::t_67a88dff622d73 40-41,46-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1f1598f21e04c182b84a4c5c9848a9698a2b21a4",
+  "prompts": {},
+  "sessions": {
+    "s_c075d60a44a33b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ea0d94c0-992e-4e00-9349-7fe62d8015a4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

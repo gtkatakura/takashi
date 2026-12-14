@@ -48,7 +48,12 @@ The step name hides the cause. For each step over a minute on the critical path,
 Read `references/levers.md`. For every lever, grep workflows, composite actions, Makefile and its includes, tool manifests and scripts for its **signal**, and attach the phase seconds from step 2 it would cut.
 
 - Per applying lever, estimate each affected step as a range (low, high) from the gains in the catalog. Recompute each job; the slowest is the new wall.
-- Rank by seconds removed from the critical path, then by machine minutes.
+- Build **quick wins first**, in this order, each still measured:
+  1. Cache-only changes that touch no code: pinned tool binaries, the lockfile-keyed dependency cache, and the tools' own caches (Jest, ESLint, Prettier, `tsbuildinfo`, Next.js, Turborepo; table in `stacks.md`).
+  2. Dead work that is a one-line config change: unread coverage, duplicate test runs, jobs on the wrong pool.
+  3. Structural caches with a seed job (compiled dependencies), which need the cold-path check.
+  4. Test and code changes (waiting tests), and runner moves.
+- Inside each group, rank by seconds removed from the critical path, then by machine minutes.
 - Check the estimate against step 2: a lever that cuts compile time does nothing for a job whose time is test runs or waits.
 - In a fleet, group repos by workflow shape (same jobs, same setup actions): one shape, one implementation, piloted on one repo.
 

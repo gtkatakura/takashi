@@ -86,6 +86,13 @@ Each lever has its **signal** (it applies), the **change**, the **gain** measure
 - **Signal:** jobs pull images from Docker Hub or MCR, run `playwright install --with-deps`, `apt-get install`, or download browsers and binaries from a CDN on every run; failures like `429 Too Many Requests` or slow, variable setup steps.
 - **Change:** mirror each image into the organization's registry (a list file plus a sync workflow in a shared repository), and pull from there. Run the job inside the image (`container:`, or a script with `docker run --network host --ipc host --init --user $(id -u)`, the repo mounted at the same path, and the toolchain binary mounted when the image lacks it).
 - **Gain:** removes the anonymous pull limit and the apt and CDN variance (per-shard installs of 2m45s to 19m18s became one image pull).
+- **Validate on the real runner before claiming it**, above all on self-hosted runners, where the network is the risk:
+  - Docker is there: a daemon or a dind sidecar (Kubernetes runners often have neither, or run jobs in Kubernetes mode where `container:` works and `docker run` does not).
+  - `--network host` reaches what the test needs: inside dind, "host" is the dind pod, so an app started by an earlier step on the runner may not be reachable. Check with a curl from inside the container.
+  - DNS, the corporate proxy and egress rules let the container reach the registry, the app under test and any external test target.
+  - The runner can pull from the mirror (registry login, IAM role), and the cold pull time on an ephemeral runner (no local image cache) beats the install it replaces. Measure it; do not assume it.
+  - Shared memory is enough for browsers (`--ipc host` or `--shm-size`), and files the container writes in the workspace are owned by the runner's UID, or the next steps fail on permissions.
+  - The image's architecture matches the runner's.
 - **Guard:** the image tag must match the package version (`@playwright/test` 1.63.0 ↔ `playwright:v1.63.0-noble`); a version bump mirrors the new tag first, or the pull fails.
 
 ## Splitting what remains

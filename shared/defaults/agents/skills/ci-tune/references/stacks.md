@@ -37,12 +37,15 @@ Levers 2 to 4 in `levers.md` follow one pattern for every stack. This file maps 
 | Gradle | the build cache (`org.gradle.caching=true`), local or remote | JDK version |
 | TypeScript | `*.tsbuildinfo` (incremental) | TypeScript version, `tsconfig` hash |
 | Next.js | `.next/cache` | Next version, lockfile |
-| ESLint, Prettier, Jest | `--cache` files (`.eslintcache`, `node_modules/.cache/prettier`, Jest `cacheDirectory`) | tool version, config hash |
+| Jest | the transform cache. Its default `cacheDirectory` is under the OS temp dir, so an ephemeral runner starts empty every run: pin it (`cacheDirectory: '<rootDir>/.jest-cache'`) and cache that path | Jest version, Jest and Babel/SWC config hash, lockfile; prefix restore so a config change still restores a near entry |
+| ESLint, Prettier | `--cache` files (`.eslintcache`, `node_modules/.cache/prettier`); ESLint needs `--cache-strategy content` in CI, because checkout resets file times | tool version, config hash |
 | Turborepo, Nx | their task cache (local dir or remote cache) | handled by the tool's own hashing |
 | Native Node addons | `node_modules` of the packages that run `node-gyp` | Node ABI (`node -p process.versions.modules`), OS, arch |
 | Docker | BuildKit layer cache (`--cache-from`/`--cache-to`, `type=gha` or a registry) | Dockerfile and context hashes, handled by BuildKit |
 
-The default branch alone writes the cache of the project's own compiled code (lever 4); pull requests only read it.
+The default branch alone writes the cache of the project's own compiled code (lever 4); pull requests only read it. Tool caches keyed by file content (Jest, ESLint `content`) follow the same rule.
+
+Measured: a pinned Jest cache took 60 suites from 52.4 s cold to 46.0 s warm locally (−12%). It is a quick win, smaller than removing unread coverage, so measure it in CI before claiming more.
 
 ## Choosing for a new stack
 

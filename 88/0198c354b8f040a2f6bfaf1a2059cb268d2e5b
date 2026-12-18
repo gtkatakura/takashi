@@ -1,0 +1,71 @@
+shared/defaults/agents/skills/page-templates/SKILL.md
+  s_ca0d9b8d03edeb::t_4ba3e78ee0de52 1-57
+README.md
+  s_ca0d9b8d03edeb::t_3f88befe14d8cc 109
+shared/defaults/agents/skills/page-templates/index.html
+  s_ca0d9b8d03edeb::t_57525d08c88147 1-28
+shared/defaults/agents/skills/page-templates/kit/kit.css
+  s_ca0d9b8d03edeb::t_14cff38ab1b32b 1-195
+shared/defaults/agents/skills/page-templates/kit/kit.js
+  s_ca0d9b8d03edeb::t_416015ac3cf29d 1-141
+shared/defaults/agents/skills/page-templates/kit/ph.svg
+  s_ca0d9b8d03edeb::t_787285fb261e58 1
+shared/defaults/agents/skills/page-templates/scripts/check.cjs
+  s_ca0d9b8d03edeb::t_90a803ae4a3e80 1-23
+shared/defaults/agents/skills/page-templates/templates/architecture-explainer.html
+  s_ca0d9b8d03edeb::t_eba045e6f45b00 1-70
+shared/defaults/agents/skills/page-templates/templates/benchmark-report.html
+  s_ca0d9b8d03edeb::t_d459d2e2c55e7b 1-86
+shared/defaults/agents/skills/page-templates/templates/bug-report.html
+  s_ca0d9b8d03edeb::t_6f0c8193df2a35 1-60
+shared/defaults/agents/skills/page-templates/templates/decision-proposal.html
+  s_ca0d9b8d03edeb::t_130806234e86ab 1-93
+shared/defaults/agents/skills/page-templates/templates/dossier-shell.html
+  s_ca0d9b8d03edeb::t_64ce2a6b932cf6 1-61
+shared/defaults/agents/skills/page-templates/templates/handoff.html
+  s_ca0d9b8d03edeb::t_d590521140d6eb 1-58
+shared/defaults/agents/skills/page-templates/templates/issue-drafts.html
+  s_ca0d9b8d03edeb::t_67b33f32ba1aac 1-53
+shared/defaults/agents/skills/page-templates/templates/landscape-map.html
+  s_ca0d9b8d03edeb::t_fcd8e6961f5f27 1-65
+shared/defaults/agents/skills/page-templates/templates/parity-matrix.html
+  s_ca0d9b8d03edeb::t_a1c249a409682b 1-108
+shared/defaults/agents/skills/page-templates/templates/plan-roadmap.html
+  s_ca0d9b8d03edeb::t_9b84bad2dfb418 1-82
+shared/defaults/agents/skills/page-templates/templates/pr-explainer.html
+  s_ca0d9b8d03edeb::t_45e678cbd4da18 1-85
+shared/defaults/agents/skills/page-templates/templates/pr-review.html
+  s_ca0d9b8d03edeb::t_a1097d71eecd54 1-90
+shared/defaults/agents/skills/page-templates/templates/proof-report.html
+  s_ca0d9b8d03edeb::t_d2d1e900afceac 1-50
+shared/defaults/agents/skills/page-templates/templates/research-study.html
+  s_ca0d9b8d03edeb::t_9b6cb2ea226365 1-65
+shared/defaults/agents/skills/page-templates/templates/risk-audit.html
+  s_ca0d9b8d03edeb::t_3f998e4e983071 1-81
+shared/defaults/agents/skills/page-templates/templates/rollout-tracker.html
+  s_ca0d9b8d03edeb::t_f6264bf9fbf0c1 1-80
+shared/defaults/agents/skills/page-templates/templates/slide-deck.html
+  s_ca0d9b8d03edeb::t_4a965a078584b8 1-49
+shared/defaults/agents/skills/page-templates/templates/status-board.html
+  s_ca0d9b8d03edeb::t_34a0c63dc74f56 1-77
+shared/defaults/agents/skills/page-templates/templates/triage-board.html
+  s_ca0d9b8d03edeb::t_e202562de3101f 1-64
+shared/defaults/agents/skills/page-templates/templates/ui-proposals.html
+  s_ca0d9b8d03edeb::t_55f7d5854cdce5 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "880198c354b8f040a2f6bfaf1a2059cb268d2e5b",
+  "prompts": {},
+  "sessions": {
+    "s_ca0d9b8d03edeb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "273c2685-86de-4e58-b1b3-41bc469e833b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+shared/defaults/agents/skills/page-templates/kit/kit.css
+  s_ca0d9b8d03edeb::t_14855c1d4a7be8 19-21,31,48-49,73,87,113,125-126
+shared/defaults/agents/skills/page-templates/templates/architecture-explainer.html
+  s_ca0d9b8d03edeb::t_9c630649fedf94 8
+shared/defaults/agents/skills/page-templates/templates/dossier-shell.html
+  s_ca0d9b8d03edeb::t_9d6edad9806814 16
+shared/defaults/agents/skills/page-templates/templates/issue-drafts.html
+  s_ca0d9b8d03edeb::t_f908473d29fbf5 7
+shared/defaults/agents/skills/page-templates/templates/parity-matrix.html
+  s_ca0d9b8d03edeb::t_0c4472b7cb7aeb 39
+shared/defaults/agents/skills/page-templates/templates/slide-deck.html
+  s_ca0d9b8d03edeb::t_4a278b9f1024fc 15
+shared/defaults/agents/skills/page-templates/templates/status-board.html
+  s_ca0d9b8d03edeb::t_c71c7f8e1a20e6 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6e405d47c283c14d9bfaec37f4f007a3d2a1b813",
+  "prompts": {},
+  "sessions": {
+    "s_ca0d9b8d03edeb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "273c2685-86de-4e58-b1b3-41bc469e833b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

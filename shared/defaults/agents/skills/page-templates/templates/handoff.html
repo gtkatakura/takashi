@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handoff: [tarefa]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>.strip{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}</style>
+<!-- Template: handoff. Job: a próxima sessão (pessoa ou agente) retoma sem perguntar nada.
+     Topo responde "em que estado" e "o que fazer agora"; regras e comando de retomada antes de qualquer detalhe. -->
+</head>
+<body>
+<main class="band"><div class="wrap" style="max-width:52rem">
+  <div class="strip"><span class="pill ok">PR #[a] merged</span><span class="pill info">PR #[b] em review</span><span class="pill you">decisão pendente</span></div>
+  <p class="eyebrow">Handoff · [repo] · [AAAA-MM-DD HH:MM]</p>
+  <h1>[Tarefa em uma frase]</h1>
+
+  <div class="grid" style="--min:240px">
+    <div class="card acc"><p class="eyebrow">Onde está</p><p>[Estado em 2 linhas.]</p></div>
+    <div class="card you"><p class="eyebrow">Faça agora</p><p>[A próxima ação única.]</p></div>
+  </div>
+
+  <h2>Retomar</h2>
+  <pre><code>cd [worktree]
+git switch [branch]
+[comando de verificação]</code></pre>
+
+  <h2>Regras que valem</h2>
+  <div class="callout warn"><ul style="margin:0">
+    <li>[Nunca X.]</li><li>[Sempre Y antes de Z.]</li>
+  </ul></div>
+
+  <h2>Objetivo</h2>
+  <p>[O resultado esperado e como saber que terminou.]</p>
+
+  <h2>Fases</h2>
+  <div class="grid" style="--min:200px">
+    <div class="card"><span class="pill ok">feito</span><h3>[Fase 1]</h3><div class="meter ok"><i style="width:100%"></i></div></div>
+    <div class="card"><span class="pill info">rodando</span><h3>[Fase 2]</h3><div class="meter info"><i style="width:55%"></i></div></div>
+    <div class="card"><span class="pill na">a fazer</span><h3>[Fase 3]</h3><div class="meter"><i style="width:0"></i></div></div>
+  </div>
+
+  <h2>Decisões tomadas</h2>
+  <ul><li><b>[Decisão]</b>: [motivo] ([quem decidiu, quando]).</li></ul>
+
+  <h2>Próximos passos</h2>
+  <ol class="steps"><li>[Passo 1, com comando ou arquivo]</li><li>[Passo 2]</li><li>[Passo 3]</li></ol>
+
+  <h2>Perguntas abertas</h2>
+  <ul><li>[Pergunta] <span class="pill you">dono</span></li></ul>
+
+  <h2>Não verificado</h2>
+  <ul><li>[O que não foi testado e o risco.]</li></ul>
+
+  <p class="meta">Arquivos anteriores: [links]. Cópia em Markdown: [link].</p>
+</div></main>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

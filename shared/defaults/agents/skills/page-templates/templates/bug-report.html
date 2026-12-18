@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bug: [sintoma]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;margin:20px 0}
+  .facts>div{background:var(--surface);padding:10px 14px}.facts dt{font:600 .7rem var(--mono);text-transform:uppercase;color:var(--ink-2)}.facts dd{margin:2px 0 0}
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.chain>span{border:1px solid var(--rule);background:var(--surface);border-radius:8px;padding:8px 12px}
+  .chain>span:not(:last-child)::after{content:"→";margin-left:12px;color:var(--ink-2)}
+</style>
+<!-- Template: bug-report. Job: quem triagem sabe quem é afetado, quando dispara, a causa e o que falta.
+     Evidência separada por origem: relatado vs reproduzido. Causa como cadeia. Termina em "ainda aberto". -->
+</head>
+<body>
+<main class="band"><div class="wrap" style="max-width:68rem">
+  <p class="eyebrow">Bug · [repo]#[n] · [data]</p>
+  <h1>[Sintoma observável em uma frase]</h1>
+  <p class="lede">[Impacto em uma frase: quem perde o quê.]</p>
+  <dl class="facts">
+    <div><dt>Severidade</dt><dd><span class="pill bad">alta</span></dd></div>
+    <div><dt>Desde</dt><dd>[versão/data]</dd></div>
+    <div><dt>Reproduz</dt><dd>[sempre / intermitente]</dd></div>
+    <div><dt>Estado</dt><dd><span class="pill info">correção em PR #[n]</span></dd></div>
+  </dl>
+
+  <h2 id="afetados">Quem é afetado</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Cliente/caso</th><th>Afetado</th><th>Nota</th></tr></thead>
+    <tbody>
+      <tr><td>[caso A]</td><td class="bad">perde tudo</td><td>[...]</td></tr>
+      <tr><td>[caso B]</td><td class="warn">parcial</td><td>[...]</td></tr>
+      <tr><td>[caso C]</td><td class="ok">não</td><td>[...]</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Quando dispara</h2>
+  <ul><li>[Condição 1 E condição 2]</li><li>[Não dispara se X]</li></ul>
+
+  <h2>Causa</h2>
+  <div class="chain"><span>[entrada]</span><span>[função que transforma]</span><span>[estado errado]</span><span>[sintoma]</span></div>
+  <p><code>[arquivo.go:120]</code> [explicação curta].</p>
+
+  <h2>Evidência</h2>
+  <div class="grid">
+    <div><h3>Relatado</h3><div class="scroll"><table><thead><tr><th>Fonte</th><th>O que diz</th></tr></thead><tbody><tr><td>[issue/usuário]</td><td>[...]</td></tr></tbody></table></div></div>
+    <div><h3>Reproduzido</h3><pre><code>[comando]
+[saída relevante]</code></pre></div>
+  </div>
+
+  <h2>Correção</h2>
+  <p>[O que muda; teste de regressão que trava o bug.]</p>
+
+  <h2>Ainda aberto</h2>
+  <ul><li>[Pergunta ou caso não coberto.]</li></ul>
+</div></main>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

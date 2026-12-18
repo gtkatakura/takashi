@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[Título da apresentação]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* Fixed 1920x1080 stage scaled to fit; below 700px slides stack as a document. */
+  body{background:#000;overflow:hidden}
+  .stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;transform:translate(-50%,-50%) scale(var(--k,.5))}
+  .slide{position:absolute;inset:0;background:var(--bg);padding:110px 140px;display:none;flex-direction:column;gap:32px}
+  .slide.on{display:flex}.slide.dark{background:var(--ink);color:var(--bg)}.slide.dark .eyebrow{color:var(--accent-bg)}
+  .slide h1{font-size:96px}.slide h2{font-size:64px;border:0;padding:0}.slide p,.slide li{font-size:34px;max-width:none}
+  .slide .eyebrow{font-size:22px}.slide aside{display:none}
+  .slide .cols{display:grid;grid-template-columns:1fr 1fr;gap:60px}.slide .cols>div{border-top:4px solid var(--accent);padding-top:20px}
+  .count{position:fixed;bottom:12px;right:16px;color:#888;font:12px var(--mono)}
+  @media (max-width:700px){body{overflow:auto;background:var(--bg)}.stage{position:static;width:auto;height:auto;transform:none}.slide{position:static;display:flex;padding:32px 20px;border-bottom:1px solid var(--rule)}.slide h1{font-size:2rem}.slide h2{font-size:1.5rem}.slide p,.slide li{font-size:1rem}.slide .cols{grid-template-columns:1fr}.count{display:none}}
+</style>
+<!-- Template: slide-deck (arquivo único). Job: apresentar ao vivo. Título de slide = afirmação, não tópico.
+     ≤4 bullets; notas do apresentador em <aside> (tecla N mostra no console). Setas/espaço navegam; #n no hash. -->
+</head>
+<body>
+<div class="stage" id="stage">
+  <section class="slide dark"><p class="eyebrow">[evento] · [data]</p><h1>[Afirmação principal da apresentação]</h1><p>[subtítulo]</p><aside>[nota]</aside></section>
+  <section class="slide"><p class="eyebrow">01 · contexto</p><h2>[Hoje, X custa Y por semana]</h2><ul><li>[ponto]</li><li>[ponto]</li></ul></section>
+  <section class="slide"><p class="eyebrow">02 · comparação</p><h2>[B resolve o que A não resolve]</h2><div class="cols"><div><h3>A</h3><p>[...]</p></div><div><h3>B</h3><p>[...]</p></div></div></section>
+  <section class="slide"><p class="eyebrow">03 · riscos</p><h2>[Os riscos são administráveis]</h2>
+    <table><thead><tr><th>Risco</th><th>Prob.</th><th>Impacto</th><th>Mitigação</th></tr></thead><tbody><tr><td>[...]</td><td>[média]</td><td>[alto]</td><td>[...]</td></tr></tbody></table></section>
+  <section class="slide dark"><p class="eyebrow">pedido</p><h2>[Aprovar B até sexta]</h2><p>[o que acontece depois]</p></section>
+</div>
+<div class="count" id="count"></div>
+<script>
+(() => {
+  const S = [...document.querySelectorAll(".slide")], stage = document.getElementById("stage"), count = document.getElementById("count");
+  let i = Math.max(0, Math.min(S.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  const fit = () => stage.style.setProperty("--k", Math.min(innerWidth / 1920, innerHeight / 1080));
+  const go = (n) => { i = Math.max(0, Math.min(S.length - 1, n)); S.forEach((s, k) => s.classList.toggle("on", k === i)); count.textContent = `${i + 1}/${S.length}`; history.replaceState(null, "", "#" + (i + 1)); };
+  addEventListener("resize", fit);
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", " ", "PageDown"].includes(e.key)) go(i + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) go(i - 1);
+    if (e.key === "n") console.log(S[i].querySelector("aside")?.textContent ?? "");
+  });
+  stage.addEventListener("click", (e) => go(i + (e.clientX > innerWidth / 2 ? 1 : -1)));
+  fit(); go(i);
+})();
+</script>
+</body>
+</html>

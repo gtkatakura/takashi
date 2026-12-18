@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Propostas de UI: [tela]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* Mock window: its own fixed palette, independent of the page theme. */
+  .win{--w-bg:#0f1115;--w-ink:#e6e8eb;--w-mut:#8a919c;--w-line:#262a31;--w-acc:#5eead4;background:var(--w-bg);color:var(--w-ink);border-radius:10px;border:1px solid var(--w-line);overflow:hidden;font-size:13px;container-type:inline-size}
+  .win .bar{display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--w-line)}.win .bar i{width:10px;height:10px;border-radius:50%;background:var(--w-line)}
+  .win .body{display:grid;grid-template-columns:180px 1fr;min-height:260px}
+  @container (max-width:520px){.win .body{grid-template-columns:1fr}.win .side{display:none}}
+  .win .side{border-right:1px solid var(--w-line);padding:10px;color:var(--w-mut)}.win .main{padding:14px}
+  .states{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .sxv th,.sxv td{text-align:center}.sxv img{width:160px;border-radius:6px;border:1px solid var(--rule)}
+</style>
+<!-- Template: ui-proposals. Job: o dono compara propostas no mesmo tamanho real e escolhe.
+     Problema e trabalho do usuário primeiro; cada proposta é uma janela HTML de verdade (não só imagem);
+     matriz de estados (vazio, carregando, erro, desatualizado, mobile); grade cenário × variante; recomendação no fim. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#problema">Problema</a><a href="#propostas">Propostas</a><a href="#estados">Estados</a><a href="#comparar">Comparar</a><a href="#recomendacao">Recomendação</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+<section class="band hero" id="problema"><div class="wrap">
+  <p class="eyebrow">Propostas de UI · [produto] · [data]</p>
+  <h1>[O que a tela atual não deixa o usuário fazer]</h1>
+  <div class="pair" style="margin-top:20px">
+    <figure class="bad"><span class="tag">hoje</span><div class="frame"><img data-zoom src="../kit/ph.svg" alt="[tela atual]"></div></figure>
+    <div class="card"><h2 class="h3">Trabalhos do usuário</h2><ol class="steps"><li>[Acompanhar X]</li><li>[Diagnosticar Y]</li><li>[Agir em Z]</li></ol></div>
+  </div>
+</div></section>
+<section class="band" id="propostas"><div class="wrap">
+  <h2>Propostas</h2>
+  <div class="seg" data-seg="prop" role="group" aria-label="proposta"><button data-v="a" aria-pressed="true">A · [nome]</button><button data-v="b">B · [nome]</button></div>
+  <div data-show-prop="a" style="margin-top:16px">
+    <div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="body"><div class="side">[navegação]</div><div class="main"><b>[Proposta A]</b><p style="color:var(--w-mut)">[conteúdo desenhado em HTML]</p></div></div></div>
+    <p><b>Por quê:</b> [razão]. <b>Custo:</b> [...]</p>
+  </div>
+  <div data-show-prop="b" style="margin-top:16px">
+    <div class="win"><div class="bar"><i></i><i></i><i></i></div><div class="body"><div class="side">[...]</div><div class="main"><b>[Proposta B]</b></div></div></div>
+  </div>
+</div></section>
+<section class="band tint" id="estados"><div class="wrap">
+  <h2>Estados</h2>
+  <div class="states">
+    <figure class="card"><p class="eyebrow">vazio</p>[mock]</figure><figure class="card"><p class="eyebrow">carregando</p>[mock]</figure>
+    <figure class="card"><p class="eyebrow">erro</p>[mock]</figure><figure class="card"><p class="eyebrow">desatualizado</p>[mock]</figure>
+  </div>
+</div></section>
+<section class="band" id="comparar"><div class="wrap">
+  <h2>Cenário × variante</h2>
+  <div class="scroll"><table class="sxv"><thead><tr><th>Cenário</th><th>A</th><th>B</th></tr></thead>
+    <tbody><tr><th scope="row">[cenário 1]</th><td><img data-zoom src="../kit/ph.svg" alt="A no cenário 1"></td><td><img data-zoom src="../kit/ph.svg" alt="B no cenário 1"></td></tr></tbody></table></div>
+</div></section>
+<section class="band tint" id="recomendacao"><div class="wrap">
+  <div class="ask"><h2>Recomendação</h2><p>[Proposta A, porque ...]. <b>Risco:</b> [...]</p></div>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

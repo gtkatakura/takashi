@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudo: [pergunta]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .criteria{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .criteria li{display:flex;gap:10px;max-width:none}.criteria .m{flex:none;width:14px;height:14px;margin-top:4px;border-radius:50%;border:2px solid var(--c)}
+  .criteria .ok .m{background:var(--c)}.criteria .warn .m{background:linear-gradient(90deg,var(--c) 50%,transparent 50%)}
+  .ev{font:.7rem var(--mono);padding:1px 5px;border-radius:4px;background:var(--info-bg);color:var(--info)}
+</style>
+<!-- Template: research-study (página de estudo do research-harness). Job: a resposta se sustenta sozinha na 1ª aba.
+     Separa "o que o estudo achou" (congelado) de "onde está" (vivo). Abas: Resposta, Mapa, Decisões, Como foi feito.
+     Níveis de prova: Lido (arquivo:linha em commit fixo) · Especificado (spec+versão) · Rodado (comando+resultado) · senão HIPÓTESE.
+     Os campos espelham study.json: title, state, question, answer, proof, went_well, decisions, open, pages, checks. -->
+</head>
+<body>
+<header class="band hero" style="padding-bottom:24px"><div class="wrap">
+  <p class="eyebrow">Estudo · [peça] · <span class="pill acc">aguardando o dono</span> · [data]</p>
+  <h1>[A pergunta, como o dono a fez]</h1>
+  <p class="lede"><b>Resposta:</b> [um parágrafo honesto: observado vs proposto.]</p>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+<nav class="wrap" style="padding:0 20px"><div role="tablist" aria-label="seções do estudo">
+  <button role="tab" aria-controls="resposta">Resposta</button>
+  <button role="tab" aria-controls="mapa">Mapa</button>
+  <button role="tab" aria-controls="decisoes">Decisões</button>
+  <button role="tab" aria-controls="como">Como foi feito</button>
+</div></nav>
+<main class="band"><div class="wrap">
+  <section role="tabpanel" id="resposta">
+    <h2>Onde está</h2>
+    <ol class="criteria">
+      <li class="ok"><span class="m"></span><span><b>Sem objeção bloqueante</b><br><small>[detalhe]</small></span></li>
+      <li class="warn"><span class="m"></span><span><b>Auditoria &lt;5% de erro</b><br><small>[3,1% em 32 itens]</small></span></li>
+      <li class="bad"><span class="m"></span><span><b>Toda célula com nível de prova</b><br><small>[4 hipóteses]</small></span></li>
+    </ol>
+    <h2>Achados que definem a ordem</h2>
+    <ol class="steps"><li><b>[Achado]</b> [explicação] <span class="ev">[SK §4]</span></li><li><b>[Achado]</b> [...] <span class="pill hyp">hipótese</span></li></ol>
+    <h2>Alavancas, em ordem</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Alavanca</th><th>Ganho</th><th>Prova</th></tr></thead><tbody><tr><td>1</td><td>[...]</td><td class="num">[−30%]</td><td><span class="pill ok">rodado</span></td></tr></tbody></table></div>
+    <div class="ask" style="margin-top:20px"><h3>Esperando você</h3><ul><li>[Decisão D1 com recomendação]</li></ul></div>
+    <h2>O que deu certo</h2><ul><li>[...] <code>[fonte]</code></li></ul>
+    <h2>Rejeitado ou não seguido</h2><ul><li>[opção] — [por quê]</li></ul>
+    <h2>O que não afirmamos</h2><ul><li>[...]</li></ul>
+  </section>
+  <section role="tabpanel" id="mapa">
+    <h2>Mapa</h2><p>[Matriz de unidades × eixos; use o template parity-matrix aqui ou um iframe para ele.]</p>
+  </section>
+  <section role="tabpanel" id="decisoes">
+    <h2>Decisões</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Id</th><th>Decisão</th><th>Estado</th><th>Recomendação</th><th>Fonte</th></tr></thead>
+      <tbody><tr><td><code>D1</code></td><td>[...]</td><td><span class="pill you">aberta</span></td><td>[...]</td><td><code>[arquivo:linha]</code></td></tr></tbody></table></div>
+    <h3 style="margin-top:20px">Em aberto sem id</h3><ul><li>[...]</li></ul>
+  </section>
+  <section role="tabpanel" id="como">
+    <h2>Como foi feito</h2>
+    <ul class="timeline"><li><time>R0</time> inventário cego, scout</li><li><time>R1</time> [N] assentos independentes, juiz, auditor</li><li><time>R2</time> spikes: [...]</li></ul>
+    <details class="item"><summary><b>Notas brutas</b></summary><div class="body"><p>[evidência linha a linha: URL ou caminho:linha, data, confiança, viés]</p></div></details>
+  </section>
+</div></main>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

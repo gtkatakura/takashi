@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditoria: [alvo]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .heat{display:grid;grid-template-columns:auto repeat(3,1fr);gap:4px;max-width:520px;font-size:.8rem}
+  .heat>span{padding:6px;color:var(--ink-2);font-family:var(--mono)}
+  .heat>a{min-height:56px;border-radius:6px;background:var(--cb);color:var(--c);display:flex;flex-wrap:wrap;gap:4px;padding:6px;text-decoration:none;font:600 .72rem var(--mono)}
+  .facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:.88rem;margin:8px 0}.facts dt{color:var(--ink-2)}
+</style>
+<!-- Template: risk-audit (segurança, risco, auditoria de rotas/permissões). Job: registro de achados com estado vivo.
+     Matriz severidade × probabilidade sincronizada com a lista; cada achado tem a mesma anatomia:
+     id, severidade, quem/o quê/estado, prova, "conferido à mão" separado de saída de ferramenta, correção. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#resumo">Resumo</a><a href="#matriz">Matriz</a><a href="#achados">Achados</a><a href="#funciona">O que já funciona</a><a href="#metodo">Método</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="resumo"><div class="wrap">
+  <p class="eyebrow">Auditoria · [alvo] · commit <code>[sha7]</code> · [data]</p>
+  <h1>[2 achados críticos abertos; nenhum explorável sem credencial]</h1>
+  <p class="lede">[Escopo, ferramenta(s), o que foi conferido à mão.]</p>
+  <dl class="kpis">
+    <div class="kpi bad"><dt>críticos abertos</dt><dd>[2]</dd></div>
+    <div class="kpi warn"><dt>médios</dt><dd>[5]</dd></div>
+    <div class="kpi ok"><dt>corrigidos</dt><dd>[9]</dd></div>
+    <div class="kpi na"><dt>falsos positivos</dt><dd>[14]</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="matriz"><div class="wrap split">
+  <div>
+    <h2>Severidade × probabilidade</h2>
+    <div class="heat" role="img" aria-label="matriz de risco">
+      <span></span><span>baixa</span><span>média</span><span>alta</span>
+      <span>alta</span><a class="warn" href="#R3">R3</a><a class="bad" href="#R1">R1</a><a class="bad" href="#R2">R2</a>
+      <span>média</span><a class="ok" href="#R5"></a><a class="warn" href="#R4">R4</a><a class="warn"></a>
+      <span>baixa</span><a class="ok"></a><a class="ok">R6</a><a class="warn"></a>
+    </div>
+  </div>
+  <div class="callout info"><b>Como ler:</b> linha = impacto, coluna = probabilidade. Clique num id para ir ao achado.</div>
+</div></section>
+
+<section class="band tint" id="achados"><div class="wrap">
+  <h2>Achados</h2>
+  <div class="chips" data-filter="#findings"><button class="chip" data-f="all">todos</button><button class="chip" data-f="open">só abertos</button><button class="chip" data-f="fixed">corrigidos</button></div>
+  <input class="search" data-search="#findings" placeholder="buscar rota, arquivo, id" aria-label="buscar achados">
+  <div id="findings">
+    <details class="item bad" id="R1" data-tags="open" open>
+      <summary><code>R1</code><span class="pill bad">crítico</span><span class="method">POST</span><code>[/rota/{id}]</code><b>[Título do achado]</b><span class="pill you">aberto</span></summary>
+      <div class="body">
+        <dl class="facts"><dt>Quem é afetado</dt><dd>[papel/tenant]</dd><dt>O que acontece</dt><dd>[efeito]</dd><dt>Estado</dt><dd>[aberto · dono · PR]</dd></dl>
+        <p><b>Prova:</b> <code>[arquivo.go:88]</code></p>
+        <pre><code>[requisição de reprodução e resposta]</code></pre>
+        <p class="callout ok" style="margin:8px 0"><b>Conferido à mão:</b> [o que foi verificado e como]</p>
+        <p><b>Correção:</b> [mudança proposta].</p>
+      </div>
+    </details>
+    <details class="item ok" id="R5" data-tags="fixed">
+      <summary><code>R5</code><span class="pill warn">médio</span><b>[Título]</b><span class="pill ok">corrigido · PR #[n]</span></summary>
+      <div class="body"><p>[...]</p></div>
+    </details>
+  </div>
+</div></section>
+
+<section class="band" id="funciona"><div class="wrap">
+  <h2>O que já funciona</h2>
+  <ol class="marks"><li class="ok"><b>✓</b><div>[Controle que se sustenta]<small>[prova]</small></div></li></ol>
+</div></section>
+
+<section class="band tint" id="metodo"><div class="wrap">
+  <h2>Método e limites</h2>
+  <ul><li>[Ferramentas, versões, regras.]</li><li>[Não verificado: X.]</li></ul>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

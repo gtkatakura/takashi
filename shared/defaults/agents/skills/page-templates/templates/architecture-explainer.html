@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arquitetura: [sistema]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .doc{max-width:var(--read)} .doc>figure{width:min(var(--wrap),calc(100vw - 40px));margin-left:50%;transform:translateX(-50%)}
+  .layers{display:grid;gap:8px}.layer{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center}
+  .layer>span{font:600 .75rem var(--mono);text-transform:uppercase;color:var(--ink-2)}
+  .layer>div{display:flex;flex-wrap:wrap;gap:8px}.layer .box{border:1px solid var(--c,var(--rule));background:var(--cb,var(--surface));border-radius:8px;padding:8px 12px;font-size:.88rem}
+</style>
+<!-- Template: architecture-explainer. Job: explicar como as peças se encaixam a quem vai mexer.
+     Coluna de leitura estreita; diagramas largos quebram a coluna. Legenda de dono/estado igual em todo diagrama.
+     Linha sólida = síncrono, tracejada = assíncrono. Cada decisão diz seu custo. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#resumo">Resumo</a><a href="#mapa">Mapa</a><a href="#camadas">Camadas</a><a href="#fluxo">Uma execução</a><a href="#decisoes">Decisões</a><a href="#aberto">Em aberto</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="resumo"><div class="wrap">
+  <p class="eyebrow">Arquitetura · [sistema] · [versão/data]</p>
+  <h1>[O sistema em uma frase: o que entra, o que sai, quem garante o quê]</h1>
+  <p class="lede">[Para quem é esta página e o que ela permite fazer depois de lida.]</p>
+</div></section>
+
+<main class="band"><div class="wrap layout">
+  <nav class="toc" aria-label="sumário"><a href="#mapa">Mapa</a><a href="#camadas">Camadas</a><a href="#fluxo">Uma execução</a><a href="#decisoes">Decisões</a><a href="#aberto">Em aberto</a></nav>
+  <article class="doc">
+    <h2 id="mapa">Mapa</h2>
+    <p>[Parágrafo que prepara o leitor para o diagrama.]</p>
+    <figure class="wide">
+      <svg viewBox="0 0 900 260" role="img" aria-label="[descrição completa do diagrama]">
+        <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect class="box" x="20" y="100" width="160" height="60" rx="8"/><text x="100" y="128" text-anchor="middle">[Cliente]</text><text class="sub" x="100" y="146" text-anchor="middle">[browser]</text>
+        <rect class="box acc" x="370" y="40" width="160" height="60" rx="8"/><text x="450" y="76" text-anchor="middle">[Serviço A]</text>
+        <rect class="box acc" x="370" y="160" width="160" height="60" rx="8"/><text x="450" y="196" text-anchor="middle">[Worker]</text>
+        <rect class="box you" x="720" y="100" width="160" height="60" rx="8"/><text x="800" y="134" text-anchor="middle">[Externo]</text>
+        <path class="wire" d="M180 120L366 74"/><text class="sub" x="270" y="86">HTTPS</text>
+        <path class="wire async" d="M450 100V156"/><text class="sub" x="460" y="132">fila</text>
+        <path class="wire" d="M530 190L716 140"/>
+      </svg>
+      <figcaption><span class="legend" style="display:inline-flex"><span class="acc"><i></i>nosso</span><span class="you"><i></i>terceiro</span><span>— síncrono · - - assíncrono</span></span></figcaption>
+    </figure>
+
+    <h2 id="camadas">Camadas</h2>
+    <div class="layers">
+      <div class="layer"><span>borda</span><div><span class="box">[proxy]</span><span class="box">[auth]</span></div></div>
+      <div class="layer"><span>domínio</span><div><span class="box acc">[módulo A]</span><span class="box acc">[módulo B]</span></div></div>
+      <div class="layer"><span>dados</span><div><span class="box">[banco]</span><span class="box you">[serviço externo]</span></div></div>
+    </div>
+
+    <h2 id="fluxo">Uma execução, passo a passo</h2>
+    <ol class="steps"><li><b>[Cliente → A]</b> [o que acontece; contrato; <code>arquivo:linha</code>]</li><li><b>[A → fila]</b> [...]</li><li><b>[Worker → externo]</b> [...]</li></ol>
+
+    <h2 id="decisoes">Decisões</h2>
+    <div class="grid" style="--min:240px">
+      <article class="card acc"><p class="eyebrow">AD-1 · aceita</p><h3>[Decisão]</h3><p>[Por quê.]</p><p class="meta">custo: [o que se perde]</p></article>
+      <article class="card"><p class="eyebrow">AD-2 · proposta</p><h3>[Decisão]</h3><p>[...]</p><p class="meta">custo: [...]</p></article>
+    </div>
+
+    <h2 id="aberto">Em aberto</h2>
+    <ul><li>[Pergunta] — dono: [quem] · bloqueia: [o quê]</li></ul>
+  </article>
+</div></main>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

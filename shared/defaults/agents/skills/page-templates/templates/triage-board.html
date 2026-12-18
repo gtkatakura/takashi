@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Triagem: [N] PRs / bugs</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .t1{--c:#15803d}.t2{--c:#65a30d}.t3{--c:#ca8a04}.t4{--c:#ea580c}.t5{--c:#b91c1c}
+  .tier{font:700 .72rem var(--mono);padding:3px 8px;border-radius:6px;color:#fff;background:var(--c)}
+  .flag{font:.68rem var(--mono);padding:1px 6px;border:1px solid var(--rule);border-radius:4px;color:var(--ink-2)}
+  select{padding:9px;border:1px solid var(--rule);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit}
+</style>
+<!-- Template: triage-board. Job: decidir, em lote, o que entra agora, o que espera e o que morre.
+     Escala de tiers t1 (seguro) … t5 (não mergear) serve de filtro; flags explicam o tier; duplicatas e cadeias de conflito à parte.
+     Os dados vivem em #data; a tabela é gerada, então contagens e filtros nunca divergem. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#resumo">Resumo</a><a href="#agora">Seguro agora</a><a href="#todos">Todos</a><a href="#metodo">Como classificamos</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+<section class="band hero" id="resumo"><div class="wrap">
+  <p class="eyebrow">Triagem · [escopo] · [data]</p>
+  <h1>[12 de 120 podem entrar hoje]</h1>
+  <dl class="kpis" id="kpis"></dl>
+  <div class="legend"><span class="t1"><i></i>t1 seguro</span><span class="t2"><i></i>t2 revisar rápido</span><span class="t3"><i></i>t3 precisa de dono</span><span class="t4"><i></i>t4 conflito/CI</span><span class="t5"><i></i>t5 não mergear</span></div>
+</div></section>
+<section class="band" id="agora"><div class="wrap">
+  <h2>Seguro agora</h2><ol class="marks" id="safe"></ol>
+  <h3>Duplicatas e cadeias de conflito</h3><ul><li>[#12 substitui #9] · [#30 → #31 → #33 conflitam em arquivo.go]</li></ul>
+</div></section>
+<section class="band tint" id="todos"><div class="wrap">
+  <h2>Todos</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="search" id="q" placeholder="buscar" aria-label="buscar"><select id="grp" aria-label="grupo"><option value="">todos os grupos</option></select></div>
+  <div class="scroll tall" style="margin-top:12px"><table class="stack">
+    <thead><tr><th aria-sort="none"><button class="sort">Tier</button></th><th>Grupo</th><th>Item</th><th>Flags</th><th class="num" aria-sort="none"><button class="sort">Idade (d)</button></th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+</div></section>
+<section class="band" id="metodo"><div class="wrap"><h2>Como classificamos</h2><p>[Regras que levam a cada tier; dados de onde; quando foi coletado.]</p></div></section>
+
+<script type="application/json" id="data">
+[
+  {"tier": 1, "group": "[repo-a]", "id": "#12", "title": "[título]", "url": "#", "flags": ["approved"], "age": 3},
+  {"tier": 4, "group": "[repo-a]", "id": "#30", "title": "[título]", "url": "#", "flags": ["conflict", "cifail"], "age": 40},
+  {"tier": 2, "group": "[repo-b]", "id": "#7", "title": "[título]", "url": "#", "flags": ["bot"], "age": 8}
+]
+</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tb = document.getElementById("tb"), q = document.getElementById("q"), grp = document.getElementById("grp");
+  tb.innerHTML = D.map((r) => `<tr data-g="${esc(r.group)}"><td data-v="${r.tier}"><span class="tier t${r.tier}">t${r.tier}</span></td><td>${esc(r.group)}</td><td><a href="${esc(r.url)}">${esc(r.id)}</a> ${esc(r.title)}</td><td>${r.flags.map((f) => `<span class="flag">${esc(f)}</span>`).join(" ")}</td><td class="num">${r.age}</td></tr>`).join("");
+  [...new Set(D.map((r) => r.group))].forEach((g) => grp.add(new Option(g, g)));
+  document.getElementById("safe").innerHTML = D.filter((r) => r.tier === 1).map((r) => `<li class="ok"><b>✓</b><div><a href="${esc(r.url)}">${esc(r.group)} ${esc(r.id)}</a> ${esc(r.title)}</div></li>`).join("");
+  document.getElementById("kpis").innerHTML = [1, 2, 3, 4, 5].map((t) => `<div class="kpi t${t}"><dt>t${t}</dt><dd>${D.filter((r) => r.tier === t).length}</dd></div>`).join("");
+  const rows = [...tb.rows], f = () => rows.forEach((x) => (x.hidden = !(x.textContent.toLowerCase().includes(q.value.toLowerCase()) && (!grp.value || x.dataset.g === grp.value))));
+  q.oninput = grp.onchange = f;
+})();
+</script>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

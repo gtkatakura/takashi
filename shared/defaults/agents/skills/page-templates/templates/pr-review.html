@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review do PR #[n]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<!-- Template: pr-review. Job: o autor sabe em 10s o veredito e o que fazer; cada objeção traz quem levantou, prova e correção.
+     Ordem: veredito + pedidos, objeções por severidade, o que se sustenta, divergências, não verificado. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#veredito">Veredito</a><a href="#objecoes">Objeções</a><a href="#sustenta">Se sustenta</a><a href="#divergencias">Divergências</a><a href="#limites">Não verificado</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="veredito"><div class="wrap split">
+  <div>
+    <p class="eyebrow">[repo]#[n] · head <code>[sha7]</code> · base <code>[main]</code> · [data]</p>
+    <h1><span class="pill bad">mudanças pedidas</span><br>[O veredito em uma frase]</h1>
+    <p class="lede">[O que o PR faz e por que ainda não entra.]</p>
+    <h2 class="h3">O que pedimos ao autor</h2>
+    <ol class="steps">
+      <li>[Pedido 1, verificável]</li>
+      <li>[Pedido 2]</li>
+    </ol>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Objeções por severidade</p>
+    <div class="bars">
+      <div class="bar-row"><span>bloqueante</span><div class="track bad"><i style="width:40%"></i></div><b class="num">2</b></div>
+      <div class="bar-row"><span>importante</span><div class="track warn"><i style="width:60%"></i></div><b class="num">3</b></div>
+      <div class="bar-row"><span>menor</span><div class="track na"><i style="width:20%"></i></div><b class="num">1</b></div>
+    </div>
+    <dl class="kpis" style="grid-template-columns:1fr 1fr">
+      <div class="kpi"><dt>CI</dt><dd class="ok" style="color:var(--c)">verde</dd></div>
+      <div class="kpi"><dt>threads abertas</dt><dd>[4]</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="band" id="objecoes"><div class="wrap">
+  <h2>Objeções</h2>
+  <div class="chips" data-filter="#obj"><button class="chip" data-f="all">todas</button><button class="chip" data-f="bloq">bloqueante</button><button class="chip" data-f="imp">importante</button><button class="chip" data-f="menor">menor</button></div>
+  <div id="obj">
+    <details class="item bad" data-tags="bloq" open>
+      <summary><code>R1</code><span class="pill bad">bloqueante</span><b>[Título da objeção]</b><span class="meta">levantada por [revisor] · verificada por [como]</span></summary>
+      <div class="body">
+        <p><b>Problema:</b> [o que quebra, para quem, quando].</p>
+        <p><b>Prova:</b> <code>[arquivo.ts:120]</code> · [comando e saída]</p>
+        <pre><code>[trecho mínimo que mostra o defeito]</code></pre>
+        <p><b>Correção sugerida:</b> [mudança concreta].</p>
+      </div>
+    </details>
+    <details class="item warn" data-tags="imp">
+      <summary><code>R2</code><span class="pill warn">importante</span><b>[Título]</b><span class="meta">[revisor]</span></summary>
+      <div class="body"><p>[...]</p></div>
+    </details>
+  </div>
+</div></section>
+
+<section class="band tint" id="sustenta"><div class="wrap">
+  <h2>O que se sustenta</h2>
+  <ol class="marks">
+    <li class="ok"><b>✓</b><div>[Afirmação do PR que foi confirmada]<small><code>[arquivo:linha]</code> · [teste que cobre]</small></div></li>
+    <li class="ok"><b>✓</b><div>[Outra]<small>[prova]</small></div></li>
+  </ol>
+</div></section>
+
+<section class="band" id="divergencias"><div class="wrap">
+  <h2>Onde os revisores divergiram</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Ponto</th><th>Posição A</th><th>Posição B</th><th>Decisão</th></tr></thead>
+    <tbody><tr><td>[Ponto]</td><td>[revisor 1: ...]</td><td>[revisor 2: ...]</td><td>[o que fica e por quê]</td></tr></tbody>
+  </table></div>
+  <h3 style="margin-top:24px">Reviews automáticos</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Bot</th><th>Achado</th><th>Triagem</th></tr></thead>
+    <tbody><tr><td>[bot]</td><td>[achado]</td><td><span class="pill na">falso positivo</span> [motivo]</td></tr></tbody>
+  </table></div>
+</div></section>
+
+<section class="band tint" id="limites"><div class="wrap">
+  <h2>Não verificado</h2>
+  <ul><li>[O que não rodou e por quê.]</li></ul>
+  <h3>Evidência pedida ao autor</h3>
+  <ul class="checks"><li><input type="checkbox" data-keep="e1">[Teste/medição que fecharia a dúvida]</li></ul>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

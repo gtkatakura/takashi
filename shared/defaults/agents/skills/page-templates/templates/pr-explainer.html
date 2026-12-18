@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PR #[n] por dentro</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  /* Marker letters link a code line to the paragraph that explains it. */
+  .mk{display:inline-grid;place-items:center;width:1.4em;height:1.4em;border-radius:50%;background:var(--accent);color:var(--bg);font:700 .72rem var(--mono);vertical-align:1px}
+  .walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start;padding:20px 0;border-top:1px solid var(--rule)}
+  @media (max-width:860px){.walk{grid-template-columns:1fr}}
+  .walk pre{margin:0}
+  .del{background:var(--bad-bg);display:block}.add{background:var(--ok-bg);display:block}
+</style>
+<!-- Template: pr-explainer. Job: o revisor entende a mudança na ordem do fluxo de dados, não na ordem dos arquivos.
+     Fatos, decisões, premissas e ideias rejeitadas têm gramáticas visuais distintas. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#resumo">Resumo</a><a href="#fluxo">Fluxo</a><a href="#decisoes">Decisões</a><a href="#antes-depois">Antes/depois</a><a href="#testes">Testes</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="resumo"><div class="wrap">
+  <p class="eyebrow">[tipo]: [repo]#[n] · [+120 −40] · [8 arquivos]</p>
+  <h1>[O que muda para quem usa, em uma frase]</h1>
+  <p class="lede">[Antes acontecia X. Agora acontece Y. Motivo: Z.]</p>
+  <dl class="kpis">
+    <div class="kpi"><dt>arquivos</dt><dd>[8]</dd></div>
+    <div class="kpi"><dt>testes novos</dt><dd>[5]</dd></div>
+    <div class="kpi ok"><dt>CI</dt><dd>verde</dd></div>
+    <div class="kpi warn"><dt>risco de merge</dt><dd>[médio]</dd><small>[por quê]</small></div>
+  </dl>
+</div></section>
+
+<section class="band" id="fluxo"><div class="wrap">
+  <h2>Na ordem do fluxo</h2>
+  <div class="walk">
+    <div>
+      <h3>1. [Entrada: onde o dado chega]</h3>
+      <p><span class="mk">a</span> [O que esta linha faz e por que mudou.]</p>
+      <p><span class="mk">b</span> [Efeito colateral evitado.]</p>
+      <p class="meta"><a href="#">[arquivo.go:L10-L42 no PR]</a></p>
+    </div>
+    <pre><code><span class="del">- [linha antiga]</span><span class="add">+ [linha nova]   // a</span>  [contexto]
+<span class="add">+ [linha nova]   // b</span></code></pre>
+  </div>
+  <div class="walk">
+    <div><h3>2. [Processamento]</h3><p><span class="mk">c</span> [...]</p></div>
+    <pre><code>[trecho]</code></pre>
+  </div>
+</div></section>
+
+<section class="band tint" id="decisoes"><div class="wrap">
+  <h2>Decisões, premissas e o que ficou de fora</h2>
+  <div class="grid">
+    <article class="card acc"><p class="eyebrow">decisão</p><h3>[Escolha feita]</h3><p>[Por quê; alternativa descartada.]</p></article>
+    <article class="card dashed"><p class="eyebrow">premissa</p><h3>[O que se assumiu]</h3><p>[Como seria refutado.]</p></article>
+    <article class="card" style="opacity:.7"><p class="eyebrow">rejeitado</p><h3>[Ideia não seguida]</h3><p>[Motivo.]</p></article>
+  </div>
+</div></section>
+
+<section class="band" id="antes-depois"><div class="wrap">
+  <h2>Antes e depois</h2>
+  <div class="pair">
+    <figure class="bad"><span class="tag">antes</span><div class="frame"><img data-zoom src="../kit/ph.svg" alt="[estado anterior]"></div></figure>
+    <figure class="ok"><span class="tag">depois</span><div class="frame"><img data-zoom src="../kit/ph.svg" alt="[estado novo]"></div></figure>
+  </div>
+  <div class="scroll" style="margin-top:16px"><table class="stack">
+    <thead><tr><th>Caso</th><th>Antes</th><th>Depois</th></tr></thead>
+    <tbody><tr><td><code>[entrada/URL]</code></td><td class="bad">[comportamento]</td><td class="ok">[comportamento]</td></tr></tbody>
+  </table></div>
+</div></section>
+
+<section class="band tint" id="testes"><div class="wrap">
+  <h2>Como foi provado</h2>
+  <ol class="marks">
+    <li class="ok"><b>✓</b><div>[Teste unitário X]<small><code>[go test ./pkg -run X]</code></small></div></li>
+    <li class="warn"><b></b><div>[Verificado só manualmente]<small>[como]</small></div></li>
+  </ol>
+  <div class="callout warn"><b>Retratação:</b> [algo dito antes que se mostrou errado, e a correção].</div>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

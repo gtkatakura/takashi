@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proposta: [decisão em uma frase]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<!-- Template: decision-proposal. Job: o dono decide em 2 minutos; o resto é prova.
+     Ordem fixa: veredito, o pedido, opções (recomendada marcada), por quê, o que mudaria a decisão, não verificado. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#veredito">Veredito</a><a href="#opcoes">Opções</a><a href="#porque">Por quê</a><a href="#riscos">Riscos</a><a href="#revisao">Revisão</a><a href="#limites">Limites</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="veredito"><div class="wrap">
+  <p class="eyebrow">Proposta · [área] · atualizado [AAAA-MM-DD]</p>
+  <h1>[A recomendação como afirmação: "Adotar X para Y"]</h1>
+  <p class="lede">[Uma frase: o problema, a recomendação e o custo.]</p>
+  <div class="verdict">
+    <div><span class="pill ok">recomendado</span><b>[Opção B]</b>[porque resolve A e B]</div>
+    <div><span class="pill warn">custo</span><b>[2 semanas]</b>[o que se paga]</div>
+    <div><span class="pill info">reversível?</span><b>[Sim, em 1 dia]</b>[como voltar]</div>
+  </div>
+  <div class="ask" style="margin-top:24px">
+    <h2 class="h3">O que você aprova</h2>
+    <ul class="checks">
+      <li><input type="checkbox" data-keep="a1">[Decisão 1, com a recomendação]</li>
+      <li><input type="checkbox" data-keep="a2">[Decisão 2]</li>
+    </ul>
+    <p class="meta">Não precisa decidir agora: [o que pode esperar].</p>
+  </div>
+</div></section>
+
+<section class="band" id="opcoes"><div class="wrap">
+  <h2>Opções</h2>
+  <div class="grid" style="--min:280px">
+    <article class="card"><p class="eyebrow">A</p><h3>[Manter como está]</h3><p>[Consequência.]</p><p class="meta">contra: [o caso mais forte contra]</p></article>
+    <article class="card ok"><p class="eyebrow">B · recomendada</p><h3>[Opção B]</h3><p>[Consequência.]</p><p class="meta">contra: [o caso mais forte contra]</p></article>
+    <article class="card"><p class="eyebrow">C</p><h3>[Opção C]</h3><p>[Consequência.]</p><p class="meta">contra: [o caso mais forte contra]</p></article>
+  </div>
+  <h3 style="margin-top:28px">Lado a lado</h3>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Critério</th><th>A</th><th>B</th><th>C</th></tr></thead>
+    <tbody>
+      <tr><td>[Critério 1]</td><td class="bad">[não]</td><td class="ok">[sim]</td><td class="warn">[parcial]</td></tr>
+      <tr><td>[Custo]</td><td>[0]</td><td>[2 sem]</td><td>[5 sem]</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band tint" id="porque"><div class="wrap split">
+  <div>
+    <h2>Por quê</h2>
+    <p>[O argumento em prosa curta. Cada afirmação leva sua prova: <code>arquivo.go:42</code>, comando, link.]</p>
+    <div class="callout warn"><b>Premissa:</b> [o que precisa ser verdade para isso valer] <span class="pill hyp">hipótese</span></div>
+  </div>
+  <figure class="wide">
+    <svg viewBox="0 0 520 200" role="img" aria-label="[descrição do diagrama]">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect class="box" x="10" y="70" width="140" height="56" rx="8"/><text x="80" y="102" text-anchor="middle">[Hoje]</text>
+      <rect class="box acc" x="370" y="70" width="140" height="56" rx="8"/><text x="440" y="102" text-anchor="middle">[Proposto]</text>
+      <path class="wire" d="M150 98H366"/><text class="sub" x="258" y="90" text-anchor="middle">[o que muda]</text>
+    </svg>
+    <figcaption>[Legenda: o que o leitor deve ver.]</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="riscos"><div class="wrap">
+  <h2>Riscos e o que mudaria a decisão</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Risco</th><th>Prob.</th><th>Impacto</th><th>Sinal cedo</th><th>Mitigação</th></tr></thead>
+    <tbody><tr><td>[Risco]</td><td><span class="pill warn">média</span></td><td><span class="pill bad">alto</span></td><td>[o que observar]</td><td>[o que fazer]</td></tr></tbody>
+  </table></div>
+  <div class="callout info"><b>Mudaria de ideia se:</b> [evidência observável que inverte a recomendação].</div>
+</div></section>
+
+<section class="band tint" id="revisao"><div class="wrap">
+  <h2>Revisão</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Ponto</th><th>Revisor</th><th>Veredito</th><th>Evidência</th><th>O que mudou</th></tr></thead>
+    <tbody><tr><td>[Objeção]</td><td>[lente]</td><td><span class="pill ok">aceita</span></td><td><code>[ref]</code></td><td>[ajuste na proposta]</td></tr></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="limites"><div class="wrap">
+  <h2>O que esta proposta não afirma</h2>
+  <ul><li>[Não verificado: X, porque Y.]</li><li>[Fora de escopo: Z.]</li></ul>
+</div></section>
+<footer class="page"><div class="wrap">Fontes: [links]. Gerado em [data].</div></footer>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+README.md
+  s_ca0d9b8d03edeb::t_aa30ed9c9eda75 109
+shared/defaults/agents/skills/ci-tune/SKILL.md
+  s_ca0d9b8d03edeb::t_48a6f39141b331 1-108
+shared/defaults/agents/skills/ci-tune/references/actions.md
+  s_ca0d9b8d03edeb::t_04f53df2acad1a 1-90
+shared/defaults/agents/skills/ci-tune/references/benchmark.md
+  s_ca0d9b8d03edeb::t_1da05c26b9e4b0 1-62
+shared/defaults/agents/skills/ci-tune/references/levers.md
+  s_ca0d9b8d03edeb::t_f8b51b302cc8ec 1-135
+shared/defaults/agents/skills/ci-tune/references/pitfalls.md
+  s_ca0d9b8d03edeb::t_f005ba8208df3b 1-35
+shared/defaults/agents/skills/ci-tune/references/stacks.md
+  s_ca0d9b8d03edeb::t_af15319388cf49 1-102
+shared/defaults/agents/skills/ci-tune/scripts/ab-table.py
+  s_ca0d9b8d03edeb::t_2f90df84ecfe49 1-99
+shared/defaults/agents/skills/ci-tune/scripts/ci-times.py
+  s_ca0d9b8d03edeb::t_1f264219cb35b6 1-104
+shared/defaults/agents/skills/page-templates/SKILL.md
+  s_ca0d9b8d03edeb::t_99816a3a17085a 1-57
+shared/defaults/agents/skills/page-templates/index.html
+  s_ca0d9b8d03edeb::t_6e7aa1b065b566 1-28
+shared/defaults/agents/skills/page-templates/kit/kit.css
+  s_ca0d9b8d03edeb::t_0e1e161926fa30 1-196
+shared/defaults/agents/skills/page-templates/kit/kit.js
+  s_ca0d9b8d03edeb::t_a3650acc70cc72 1-141
+shared/defaults/agents/skills/page-templates/kit/ph.svg
+  s_ca0d9b8d03edeb::t_d18166d94d4983 1
+shared/defaults/agents/skills/page-templates/scripts/check.cjs
+  s_ca0d9b8d03edeb::t_3df41a46de5e24 1-23
+shared/defaults/agents/skills/page-templates/templates/architecture-explainer.html
+  s_ca0d9b8d03edeb::t_1a931b8239663d 1-70
+shared/defaults/agents/skills/page-templates/templates/benchmark-report.html
+  s_ca0d9b8d03edeb::t_c02cfaea9099f3 1-86
+shared/defaults/agents/skills/page-templates/templates/bug-report.html
+  s_ca0d9b8d03edeb::t_e3c52de9df68f7 1-60
+shared/defaults/agents/skills/page-templates/templates/decision-proposal.html
+  s_ca0d9b8d03edeb::t_de212a762263a2 1-93
+shared/defaults/agents/skills/page-templates/templates/dossier-shell.html
+  s_ca0d9b8d03edeb::t_074dd549bd9eec 1-61
+shared/defaults/agents/skills/page-templates/templates/handoff.html
+  s_ca0d9b8d03edeb::t_27c1c4e826e5c3 1-58
+shared/defaults/agents/skills/page-templates/templates/issue-drafts.html
+  s_ca0d9b8d03edeb::t_513af98654ed7c 1-53
+shared/defaults/agents/skills/page-templates/templates/landscape-map.html
+  s_ca0d9b8d03edeb::t_f8c2cb48873cfc 1-65
+shared/defaults/agents/skills/page-templates/templates/parity-matrix.html
+  s_ca0d9b8d03edeb::t_aaff9ad6f34c98 1-108
+shared/defaults/agents/skills/page-templates/templates/plan-roadmap.html
+  s_ca0d9b8d03edeb::t_1f5b89614f75c0 1-82
+shared/defaults/agents/skills/page-templates/templates/pr-explainer.html
+  s_ca0d9b8d03edeb::t_db9b21b17d1286 1-85
+shared/defaults/agents/skills/page-templates/templates/pr-review.html
+  s_ca0d9b8d03edeb::t_cff4dd638084eb 1-90
+shared/defaults/agents/skills/page-templates/templates/proof-report.html
+  s_ca0d9b8d03edeb::t_38f02600c80837 1-50
+shared/defaults/agents/skills/page-templates/templates/research-study.html
+  s_ca0d9b8d03edeb::t_e0930d58b73c73 1-65
+shared/defaults/agents/skills/page-templates/templates/risk-audit.html
+  s_ca0d9b8d03edeb::t_061653e01c4f3d 1-81
+shared/defaults/agents/skills/page-templates/templates/rollout-tracker.html
+  s_ca0d9b8d03edeb::t_363deffd6bc4c7 1-80
+shared/defaults/agents/skills/page-templates/templates/slide-deck.html
+  s_ca0d9b8d03edeb::t_5c4c6b1a85c44f 1-49
+shared/defaults/agents/skills/page-templates/templates/status-board.html
+  s_ca0d9b8d03edeb::t_8e10e3b91fba46 1-77
+shared/defaults/agents/skills/page-templates/templates/triage-board.html
+  s_ca0d9b8d03edeb::t_fc7d821a94d801 1-64
+shared/defaults/agents/skills/page-templates/templates/ui-proposals.html
+  s_ca0d9b8d03edeb::t_61a67a6452a1c7 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d8092d239d474f3a34df55067ff9a4a5c69c0ff3",
+  "prompts": {},
+  "sessions": {
+    "s_ca0d9b8d03edeb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "273c2685-86de-4e58-b1b3-41bc469e833b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

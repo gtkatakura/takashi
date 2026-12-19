@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[Projeto]: plano ao vivo</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .lanes{display:grid;gap:10px}
+  .lane{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start}
+  @media (max-width:700px){.lane{grid-template-columns:1fr}}
+  .lane>h3{margin:8px 0;font-size:.95rem}
+  .track-cards{display:flex;flex-wrap:wrap;gap:8px}
+  .tc{border:1px solid var(--c,var(--rule));background:var(--surface);border-radius:8px;padding:8px 10px;min-width:180px;flex:1 1 180px;max-width:280px;font-size:.86rem}
+  .tc b{display:block}
+  .here{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<!-- Template: status-board (plano ao vivo). Job: responder "onde estamos e o que precisa de mim" em uma tela.
+     Vocabulário fixo de 5 estados: feito (ok) · rodando (info) · esperando (na) · você (you) · bloqueado (bad).
+     Mesma classe colore pill, borda e medidor. Atualize o carimbo de data a cada mudança. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#agora">Agora</a><a href="#voce">Precisa de você</a><a href="#trilhas">Trilhas</a><a href="#log">Registro</a></nav>
+  <span class="meta">atualizado [AAAA-MM-DD HH:MM]</span>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="agora"><div class="wrap">
+  <p class="eyebrow">Plano ao vivo · [projeto]</p>
+  <h1>[Fase atual: o que está acontecendo]</h1>
+  <p class="lede">[Meta e prazo. Uma frase sobre o risco principal.]</p>
+  <dl class="kpis">
+    <div class="kpi ok"><dt>feito</dt><dd>[12]</dd></div>
+    <div class="kpi info"><dt>rodando</dt><dd>[3]</dd></div>
+    <div class="kpi you"><dt>precisa de você</dt><dd>[2]</dd></div>
+    <div class="kpi bad"><dt>bloqueado</dt><dd>[1]</dd></div>
+  </dl>
+  <div class="legend"><span class="ok"><i></i>feito</span><span class="info"><i></i>rodando</span><span class="na"><i></i>esperando</span><span class="you"><i></i>você</span><span class="bad"><i></i>bloqueado</span></div>
+</div></section>
+
+<section class="band" id="voce"><div class="wrap">
+  <h2>Precisa de você</h2>
+  <details class="item you" open>
+    <summary><code>D1</code><span class="pill you">você</span><b>[Pergunta de decisão]</b></summary>
+    <div class="body">
+      <p>[Contexto em 2 linhas.]</p>
+      <p><b>Recomendação:</b> [opção] — [por quê].</p>
+      <ul class="checks"><li><input type="checkbox" data-keep="d1">respondido</li></ul>
+    </div>
+  </details>
+</div></section>
+
+<section class="band tint" id="trilhas"><div class="wrap">
+  <h2>Trilhas</h2>
+  <div class="lanes">
+    <div class="lane"><h3>[Trilha A]</h3><div class="track-cards">
+      <div class="tc ok"><span class="pill ok">feito</span><b>[Passo]</b><a href="#">PR #[n]</a></div>
+      <div class="tc info here"><span class="pill info">rodando</span><b>[Passo atual]</b><span class="meta">você está aqui</span></div>
+      <div class="tc na"><span class="pill na">esperando</span><b>[Próximo]</b>depende de [x]</div>
+    </div></div>
+    <div class="lane"><h3>[Trilha B]</h3><div class="track-cards">
+      <div class="tc bad"><span class="pill bad">bloqueado</span><b>[Passo]</b>[motivo]</div>
+      <div class="tc you"><span class="pill you">você</span><b>[Aprovar X]</b></div>
+    </div></div>
+  </div>
+</div></section>
+
+<section class="band" id="log"><div class="wrap">
+  <h2>Registro</h2>
+  <ul class="timeline">
+    <li class="ok"><time>[AAAA-MM-DD HH:MM]</time><div>[O que mudou, com link de prova.]</div></li>
+    <li class="info"><time>[AAAA-MM-DD HH:MM]</time><div>[Checagem periódica: estado de X.]</div></li>
+  </ul>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

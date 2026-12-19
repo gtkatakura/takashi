@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rascunhos de issues: [projeto]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>article.issue{border-top:1px solid var(--rule);padding:20px 0;scroll-margin-top:72px}.issue header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}</style>
+<!-- Template: issue-drafts (também serve para comentários propostos). Job: a página é a ferramenta de postar.
+     Cada rascunho tem "copiar como Markdown" com o corpo exato em data-md; tabela-resumo no topo. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#resumo">Resumo</a><a href="#I1">I1</a><a href="#I2">I2</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+<main class="band"><div class="wrap">
+  <p class="eyebrow">Rascunhos · para [upstream/time] · [data]</p>
+  <h1>[N] issues prontas para postar</h1>
+  <div class="seg-bar" style="max-width:420px" aria-label="por severidade"><span class="bad" style="flex:2"></span><span class="warn" style="flex:3"></span><span class="na" style="flex:1"></span></div>
+  <div class="legend"><span class="bad"><i></i>alta 2</span><span class="warn"><i></i>média 3</span><span class="na"><i></i>baixa 1</span></div>
+
+  <h2 id="resumo">Resumo</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Id</th><th>Severidade</th><th>Título</th><th>Postada</th></tr></thead>
+    <tbody><tr><td><a href="#I1">I1</a></td><td><span class="pill bad">alta</span></td><td>[título]</td><td><input type="checkbox" data-keep="p1" aria-label="postada"></td></tr></tbody>
+  </table></div>
+
+  <article class="issue bad" id="I1" data-md="## [Título]
+
+**Versão:** [x.y.z]
+
+### Reproduzir
+1. [passo]
+
+### Esperado
+[...]
+
+### Observado
+[...]
+
+### Sugestão
+[...]">
+    <header><code>I1</code><span class="pill bad">alta</span><h3 style="margin:0">[Título]</h3><button class="chip" data-copy="#I1">copiar como Markdown</button></header>
+    <p><b>Evidência:</b> [link/saída]</p>
+    <ol><li>[passo de reprodução]</li></ol>
+    <div class="pair"><div class="card"><p class="eyebrow">esperado</p>[...]</div><div class="card bad"><p class="eyebrow">observado</p>[...]</div></div>
+    <p><b>Sugestão:</b> [correção].</p>
+  </article>
+  <article class="issue warn" id="I2" data-md="## [Título 2]"><header><code>I2</code><span class="pill warn">média</span><h3 style="margin:0">[Título 2]</h3><button class="chip" data-copy="#I2">copiar como Markdown</button></header><p>[...]</p></article>
+</div></main>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

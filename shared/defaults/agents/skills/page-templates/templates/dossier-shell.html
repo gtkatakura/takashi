@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dossiê: [tema]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  body{display:flex;flex-direction:column;height:100dvh}
+  .shell-top{display:flex;gap:12px;align-items:center;padding:0 16px;border-bottom:1px solid var(--rule);background:var(--surface)}
+  .shell-top [role=tablist]{border:0;flex:1}
+  .grp{font:600 .72rem var(--mono);text-transform:uppercase;color:var(--ink-2);padding:0 4px 0 12px;align-self:center}
+  main{flex:1;position:relative}
+  main iframe,main [role=tabpanel]{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+  main [role=tabpanel]{overflow:auto}
+  details.gloss{position:relative}details.gloss>summary{cursor:pointer;font:.8rem var(--mono);list-style:none}
+  details.gloss>div{position:absolute;right:0;top:28px;z-index:30;width:min(420px,90vw);box-shadow:0 2px 6px rgb(0 0 0/.12)}
+  details.gloss dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:0;font-size:.85rem}
+</style>
+<!-- Template: dossier-shell. Job: um link para N páginas, cada uma um arquivo independente (abre sozinho também).
+     Abas agrupadas por intenção (Orientar / Apresentar / Explorar / Referência); hash = aba; glossário em popover.
+     Cada aba é um iframe lazy para outro template (ex.: research-study.html, parity-matrix.html). -->
+</head>
+<body>
+<header class="shell-top">
+  <b>[Dossiê]</b>
+  <div role="tablist" aria-label="páginas">
+    <span class="grp">orientar</span><button role="tab" aria-controls="inicio">Comece aqui</button>
+    <span class="grp">apresentar</span><button role="tab" aria-controls="briefing">Briefing</button><button role="tab" aria-controls="deck">Deck</button>
+    <span class="grp">explorar</span><button role="tab" aria-controls="matriz">Matriz</button>
+    <span class="grp">referência</span><button role="tab" aria-controls="arquitetura">Arquitetura</button>
+  </div>
+  <details class="gloss"><summary>glossário</summary><div class="card"><dl>
+    <dt>D-n</dt><dd>decisão do dono</dd><dt>O-n</dt><dd>objeção registrada</dd><dt>F01…</dt><dd>unidade da matriz</dd><dt>HIPÓTESE</dt><dd>sem prova lida, especificada ou rodada</dd>
+  </dl></div></details>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</header>
+<main>
+  <section role="tabpanel" id="inicio"><div class="band"><div class="wrap">
+    <h1>[O dossiê em uma frase]</h1>
+    <div class="grid" style="--min:220px">
+      <a class="card" href="#briefing"><p class="eyebrow">15 min</p><h2 class="h3">Briefing</h2><p>[para quem decide]</p></a>
+      <a class="card" href="#matriz"><p class="eyebrow">explorar</p><h2 class="h3">Matriz</h2><p>[para quem compara]</p></a>
+      <a class="card" href="#arquitetura"><p class="eyebrow">1 h</p><h2 class="h3">Arquitetura</h2><p>[para quem constrói]</p></a>
+    </div>
+  </div></div></section>
+  <iframe role="tabpanel" id="briefing" data-src="decision-proposal.html" title="Briefing"></iframe>
+  <iframe role="tabpanel" id="deck" data-src="slide-deck.html" title="Deck"></iframe>
+  <iframe role="tabpanel" id="matriz" data-src="parity-matrix.html" title="Matriz"></iframe>
+  <iframe role="tabpanel" id="arquitetura" data-src="architecture-explainer.html" title="Arquitetura"></iframe>
+</main>
+<script>
+  // Lazy-load an iframe the first time its tab is shown; keep the iframe theme in step.
+  new MutationObserver(() => document.querySelectorAll("iframe[data-src]:not([hidden])").forEach((f) => { f.src = f.dataset.src; f.removeAttribute("data-src"); }))
+    .observe(document.querySelector("main"), { subtree: true, attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(() => document.querySelectorAll("main iframe").forEach((f) => { try { const r = f.contentDocument?.documentElement; if (r && document.documentElement.dataset.theme) r.dataset.theme = document.documentElement.dataset.theme; } catch {} }))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  document.addEventListener("click", (e) => { const a = e.target.closest("a[href^='#']"); if (a) { e.preventDefault(); document.querySelector(`[role=tab][aria-controls="${a.hash.slice(1)}"]`)?.click(); } });
+</script>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

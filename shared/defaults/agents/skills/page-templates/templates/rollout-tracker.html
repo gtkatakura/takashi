@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[Mudança]: rollout</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>.pr{font:600 .72rem var(--mono);padding:2px 7px;border-radius:6px;border:1px solid var(--c,var(--rule));color:var(--c,var(--ink-2));text-decoration:none}</style>
+<!-- Template: rollout-tracker. Job: uma linha por unidade (repo, serviço, ambiente) é a página inteira.
+     KPI no topo com cor = veredito; tabela ordenável; PRs como chips com estado; pendências com dono. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#resumo">Resumo</a><a href="#unidades">Unidades</a><a href="#ambientes">Ambientes</a><a href="#pendente">Pendente</a></nav>
+  <span class="meta">atualizado [AAAA-MM-DD HH:MM]</span>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="resumo"><div class="wrap">
+  <p class="eyebrow">Rollout · [mudança]</p>
+  <h1>[N de M unidades no novo caminho]</h1>
+  <p class="lede">[O que está sendo implantado e o critério de pronto.]</p>
+  <dl class="kpis">
+    <div class="kpi ok"><dt>cobertura</dt><dd>[82%]</dd><small>[41/50 unidades]</small></div>
+    <div class="kpi ok"><dt>paridade</dt><dd>[100%]</dd></div>
+    <div class="kpi warn"><dt>falhas abertas</dt><dd>[3]</dd></div>
+    <div class="kpi"><dt>ganho mediano</dt><dd>[−38%]</dd><small>[tempo de CI]</small></div>
+  </dl>
+  <ol class="steps" style="max-width:none">
+    <li>[Passo 1 por unidade: PR de preparação]</li>
+    <li>[Passo 2: PR de troca]</li>
+    <li>[Passo 3: deploy e verificação]</li>
+  </ol>
+</div></section>
+
+<section class="band" id="unidades"><div class="wrap">
+  <h2>Unidades</h2>
+  <div class="chips" data-filter="#rows"><button class="chip" data-f="all">todas</button><button class="chip" data-f="ok">prontas</button><button class="chip" data-f="run">em curso</button><button class="chip" data-f="bad">falhando</button></div>
+  <input class="search" data-search="#rows" placeholder="filtrar por nome" aria-label="filtrar unidades">
+  <div class="scroll tall" style="margin-top:12px"><table class="stack">
+    <thead><tr>
+      <th aria-sort="none"><button class="sort">Unidade</button></th>
+      <th aria-sort="none"><button class="sort">Estado</button></th>
+      <th class="num" aria-sort="none"><button class="sort">Antes</button></th>
+      <th class="num" aria-sort="none"><button class="sort">Depois</button></th>
+      <th>Antes × depois</th><th>PRs</th>
+    </tr></thead>
+    <tbody id="rows">
+      <tr data-tags="ok"><td>[unidade-a]</td><td data-v="1"><span class="pill ok">pronta</span></td><td class="num" data-v="312">5m12s</td><td class="num" data-v="190">3m10s</td>
+        <td><div class="track"><i class="before" style="width:100%"></i><i style="width:61%"></i></div></td>
+        <td><a class="pr ok" href="#">#[12] merged</a> <a class="pr ok" href="#">#[13] merged</a></td></tr>
+      <tr data-tags="run"><td>[unidade-b]</td><td data-v="2"><span class="pill info">em curso</span></td><td class="num" data-v="400">6m40s</td><td class="num" data-v="0">—</td>
+        <td><div class="track"><i class="before" style="width:100%"></i></div></td>
+        <td><a class="pr info" href="#">#[7] review</a></td></tr>
+      <tr data-tags="bad"><td>[unidade-c]</td><td data-v="3"><span class="pill bad">falhando</span></td><td class="num" data-v="120">2m00s</td><td class="num" data-v="0">—</td>
+        <td><div class="track"><i class="before" style="width:100%"></i></div></td>
+        <td><a class="pr bad" href="#">#[3] CI vermelho</a></td></tr>
+    </tbody>
+  </table></div>
+  <p class="meta">Mostrando <span data-count-for="#rows">3</span> unidades.</p>
+</div></section>
+
+<section class="band tint" id="ambientes"><div class="wrap">
+  <h2>Ambientes</h2>
+  <div class="grid" style="--min:220px">
+    <div class="card ok"><p class="eyebrow">dev</p><h3>[versão]</h3><span class="pill ok">deploy ok</span><p class="meta">run [#123] · [data]</p></div>
+    <div class="card info"><p class="eyebrow">staging</p><h3>[versão]</h3><span class="pill info">rodando</span></div>
+    <div class="card"><p class="eyebrow">produção</p><h3>[versão]</h3><span class="pill na">aguardando</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="pendente"><div class="wrap">
+  <h2>Ainda pendente</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Ação</th><th>Dono</th><th>Bloqueia</th></tr></thead>
+    <tbody><tr><td>[Ação]</td><td><span class="pill you">[pessoa/time]</span></td><td>[unidade-c]</td></tr></tbody>
+  </table></div>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

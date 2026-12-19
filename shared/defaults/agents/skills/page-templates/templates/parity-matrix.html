@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paridade: [desafiante] vs [incumbente]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>
+  .mx th.vh{height:150px;vertical-align:bottom;white-space:nowrap}
+  .mx th.vh span{writing-mode:vertical-rl;transform:rotate(180deg)}
+  .mx td.c{text-align:center;cursor:pointer}
+  .mx td.c:hover,.mx td.c:focus{background:var(--soft)}
+  .mx .first{position:sticky;left:0;background:var(--surface);z-index:1;min-width:220px}
+  .mx col.home{background:var(--accent-bg)}
+  #detail{position:sticky;top:64px}
+</style>
+<!-- Template: parity-matrix. Job: mapear cada unidade (feature, regra, config) × cada lado, com prova por célula.
+     Dados num único bloco JSON (#data): filtros, contagens e totais saem dele e ficam coerentes.
+     Valor: y sim · p parcial · n não · u sem dado. Forma + cor, nunca só cor. Veredito como intervalo, não ponto. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#veredito">Veredito</a><a href="#matriz">Matriz</a><a href="#lacunas">O que fecha cada lacuna</a><a href="#confianca">Confiança</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="veredito"><div class="wrap">
+  <p class="eyebrow">Paridade · [N] unidades · pesado por uso real</p>
+  <h1>[Desafiante cobre 78–86% do uso do incumbente]</h1>
+  <p class="lede">[Veredito por tipo de adotante: quem já pode trocar, quem espera o quê.]</p>
+  <dl class="kpis" id="counts"></dl>
+</div></section>
+
+<section class="band" id="matriz"><div class="wrap">
+  <h2>Matriz</h2>
+  <div class="seg" id="rowsel" role="group" aria-label="linhas">
+    <button data-r="all" aria-pressed="true">todas</button><button data-r="diff">diferenças</button><button data-r="gap">lacunas do desafiante</button>
+  </div>
+  <div class="legend"><span class="v-y"><span class="dot"></span> sim</span><span class="v-p"><span class="dot"></span> parcial</span><span class="v-n"><span class="dot"></span> não</span><span class="v-u"><span class="dot"></span> sem dado</span></div>
+  <div class="split main">
+    <div class="scroll tall"><table class="mx" id="mx"></table></div>
+    <aside class="card" id="detail" aria-live="polite"><p class="meta">Clique numa célula para ver a prova.</p></aside>
+  </div>
+</div></section>
+
+<section class="band tint" id="lacunas"><div class="wrap">
+  <h2>O que fecha cada lacuna</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Lacuna</th><th class="num">Peso de uso</th><th>O que fecharia</th><th>Esforço</th></tr></thead>
+    <tbody><tr><td>[unidade]</td><td class="num">[12%]</td><td>[implementação/flag/doc]</td><td><span class="pill warn">[médio]</span></td></tr></tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="confianca"><div class="wrap">
+  <h2>Quanto confiar</h2>
+  <ul><li><b>Lido</b> (<code>arquivo:linha</code> em commit fixo): [N] células.</li><li><b>Rodado</b> (comando registrado): [N] células.</li><li><b>Hipótese</b>: [N] células <span class="pill hyp">hipótese</span>.</li></ul>
+  <p>[O que não foi executado e por quê.]</p>
+</div></section>
+
+<script type="application/json" id="data">
+{
+  "cols": ["[incumbente]", "[desafiante]", "[alternativa]"],
+  "home": 1,
+  "rows": [
+    {"group": "[Grupo A]", "id": "F01", "name": "[unidade 1]", "v": "yyp", "ev": ["[doc §2]", "[arquivo.go:10]", "[issue #4]"]},
+    {"group": "[Grupo A]", "id": "F02", "name": "[unidade 2]", "v": "ynu", "ev": ["[doc §3]", "[ausente em v1.2]", ""]},
+    {"group": "[Grupo B]", "id": "F03", "name": "[unidade 3]", "v": "ypy", "ev": ["[doc]", "[parcial: só X]", "[doc]"]}
+  ]
+}
+</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const L = { y: "sim", p: "parcial", n: "não", u: "sem dado" };
+  const mx = document.getElementById("mx"), det = document.getElementById("detail");
+  let mode = "all";
+  const keep = (r) => mode === "all" || (mode === "diff" ? new Set(r.v).size > 1 : r.v[D.home] !== "y" && r.v[0] === "y");
+  function render() {
+    const rows = D.rows.filter(keep);
+    let g = "", body = "";
+    for (const r of rows) {
+      if (r.group !== g) { g = r.group; body += `<tr class="sec"><th colspan="${D.cols.length + 1}">${esc(g)}</th></tr>`; }
+      body += `<tr><th class="first" scope="row"><code>${esc(r.id)}</code> ${esc(r.name)}</th>${[...r.v].map((v, i) =>
+        `<td class="c v-${v}" tabindex="0" data-r="${esc(r.id)}" data-i="${i}"><span class="dot" aria-hidden="true"></span><span class="sr">${L[v]}</span></td>`).join("")}</tr>`;
+    }
+    mx.innerHTML = `<colgroup><col>${D.cols.map((_, i) => `<col${i === D.home ? ' class="home"' : ""}>`).join("")}</colgroup>
+      <thead><tr><th class="first">Unidade</th>${D.cols.map((c) => `<th class="vh"><span>${esc(c)}</span></th>`).join("")}</tr></thead><tbody>${body}</tbody>`;
+    const n = (k) => D.rows.filter((r) => r.v[D.home] === k).length;
+    document.getElementById("counts").innerHTML = ["y", "p", "n", "u"].map((k) =>
+      `<div class="kpi ${{ y: "ok", p: "warn", n: "bad", u: "na" }[k]}"><dt>${L[k]}</dt><dd>${n(k)}</dd></div>`).join("");
+  }
+  const show = (td) => {
+    const r = D.rows.find((x) => x.id === td.dataset.r), i = +td.dataset.i;
+    det.innerHTML = `<p class="eyebrow">${esc(r.id)} · ${esc(D.cols[i])}</p><h3>${esc(r.name)}</h3><p class="v-${r.v[i]}"><span class="dot"></span> ${L[r.v[i]]}</p><p><b>Prova:</b> ${esc(r.ev[i] || "nenhuma registrada")}</p>`;
+  };
+  mx.addEventListener("click", (e) => { const td = e.target.closest("td.c"); if (td) show(td); });
+  mx.addEventListener("keydown", (e) => { const td = e.target.closest("td.c"); if (td && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show(td); } });
+  document.querySelectorAll("#rowsel button").forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.r;
+    document.querySelectorAll("#rowsel button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  }));
+  render();
+})();
+</script>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

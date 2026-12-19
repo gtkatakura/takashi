@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmark: [A] vs [B]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>.hero-fig{font:800 clamp(3rem,9vw,6rem)/1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}</style>
+<!-- Template: benchmark-report. Job: um número de manchete, um gráfico que mostra onde está o tempo, e a tabela completa.
+     Uma cor de destaque só para o sujeito; antes em cinza; marca de meta em cada barra.
+     Sempre: método (máquina, runs, mediana), paridade de saída e o que o número não diz. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#resultado">Resultado</a><a href="#grafico">Onde está o tempo</a><a href="#tabela">Tabela</a><a href="#paridade">Paridade</a><a href="#metodo">Método</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="resultado"><div class="wrap split">
+  <div>
+    <p class="eyebrow">Benchmark · [N] alvos · [data]</p>
+    <h1>[B é 3,2× mais rápido que A na mediana]</h1>
+    <p class="lede">[Em que carga, em que máquina; o que isso muda na prática.]</p>
+  </div>
+  <div><div class="hero-fig">[3,2×]</div><p class="meta">mediana de [N] alvos · [cold]</p></div>
+</div>
+<div class="wrap"><dl class="kpis">
+  <div class="kpi"><dt>wall (mediana)</dt><dd>[1,8 s]</dd><small>A: [5,8 s]</small></div>
+  <div class="kpi"><dt>CPU</dt><dd>[−54%]</dd></div>
+  <div class="kpi"><dt>pico de memória</dt><dd>[−31%]</dd></div>
+  <div class="kpi ok"><dt>saída idêntica</dt><dd>[50/50]</dd></div>
+</dl></div></section>
+
+<section class="band" id="grafico"><div class="wrap">
+  <h2>Onde está o tempo</h2>
+  <div class="seg" data-seg="fase" role="group" aria-label="fase">
+    <button data-v="cold" aria-pressed="true">cold</button><button data-v="warm">warm</button><button data-v="noop">no-op</button>
+  </div>
+  <div class="legend"><span class="na"><i></i>antes (A)</span><span class="acc"><i></i>depois (B)</span><span class="ok"><i></i>meta</span></div>
+  <div class="bars" data-show-fase="cold">
+    <div class="bar-row"><span>[alvo-1]</span><div class="track"><i class="before" style="width:90%"></i><i style="width:30%"></i><span class="target" style="left:40%"></span></div><b class="num">[2,1 s]</b></div>
+    <div class="bar-row"><span>[alvo-2]</span><div class="track"><i class="before" style="width:70%"></i><i style="width:28%"></i><span class="target" style="left:40%"></span></div><b class="num">[1,9 s]</b></div>
+  </div>
+  <div class="bars" data-show-fase="warm"><div class="bar-row"><span>[alvo-1]</span><div class="track"><i class="before" style="width:50%"></i><i style="width:12%"></i></div><b class="num">[0,4 s]</b></div></div>
+  <div class="bars" data-show-fase="noop"><div class="bar-row"><span>[alvo-1]</span><div class="track"><i class="before" style="width:20%"></i><i style="width:4%"></i></div><b class="num">[0,1 s]</b></div></div>
+</div></section>
+
+<section class="band tint" id="tabela"><div class="wrap">
+  <h2>Tabela completa</h2>
+  <div class="scroll tall"><table class="stack">
+    <thead><tr>
+      <th aria-sort="none"><button class="sort">Alvo</button></th>
+      <th class="num" aria-sort="none"><button class="sort">A (s)</button></th>
+      <th class="num" aria-sort="none"><button class="sort">B (s)</button></th>
+      <th class="num" aria-sort="descending"><button class="sort">Ganho</button></th>
+      <th class="num" aria-sort="none"><button class="sort">RSS B (MB)</button></th>
+      <th>Saída</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>[alvo-1]</td><td class="num">5.80</td><td class="num">1.81</td><td class="num">3.2×</td><td class="num">210</td><td class="ok">idêntica</td></tr>
+      <tr><td>[alvo-2]</td><td class="num">4.10</td><td class="num">1.70</td><td class="num">2.4×</td><td class="num">180</td><td class="ok">idêntica</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="paridade"><div class="wrap">
+  <h2>Paridade</h2>
+  <p>[Como foi comparada a saída: hash, diff, identity gate. Diferenças encontradas e o que significam.]</p>
+</div></section>
+
+<section class="band tint" id="metodo"><div class="wrap">
+  <h2>Método e limites</h2>
+  <div class="scroll"><table>
+    <tbody>
+      <tr><th>Máquina</th><td>[CPU, núcleos, RAM, SO]</td></tr>
+      <tr><th>Runs</th><td>[N por alvo, descarte de warmup, mediana]</td></tr>
+      <tr><th>Comando</th><td><code>[hyperfine ...]</code></td></tr>
+      <tr><th>Versões</th><td>[A vX, B vY, commit]</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><b>O que este número não diz:</b> [ex.: não mede CI com cache remoto].</div>
+  <h3>Aprendizados</h3>
+  <ul><li>[Armadilha de medição encontrada e como evitar.]</li></ul>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

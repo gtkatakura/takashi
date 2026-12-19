@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prova: [mudança]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<!-- Template: proof-report (+ diário de evidências). Job: quem só leu o título da tarefa confere cada promessa.
+     Promessa → veredito (provado / observado / planejado / bloqueado / contradito) → evidência executável.
+     Mesmo script roda na base e na mudança. Diário cronológico por estágio; "limites" sempre por último. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#resumo">Resumo</a><a href="#promessas">Promessas</a><a href="#diario">Diário</a><a href="#limites">Limites</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+<section class="band hero" id="resumo"><div class="wrap">
+  <p class="eyebrow">Prova · [PR/tarefa] · base <code>[sha]</code> → head <code>[sha]</code> · gerado [data]</p>
+  <h1>[5 de 6 promessas provadas; 1 bloqueada por ambiente]</h1>
+  <dl class="kpis">
+    <div class="kpi ok"><dt>provado</dt><dd>[5]</dd></div>
+    <div class="kpi info"><dt>observado</dt><dd>[0]</dd></div>
+    <div class="kpi warn"><dt>bloqueado</dt><dd>[1]</dd></div>
+    <div class="kpi bad"><dt>contradito</dt><dd>[0]</dd></div>
+  </dl>
+</div></section>
+<section class="band" id="promessas"><div class="wrap">
+  <h2>Promessas</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Id</th><th>O que promete</th><th>Veredito</th><th>Método</th><th>Base</th><th>Mudança</th><th>Evidência</th></tr></thead>
+    <tbody>
+      <tr id="P1"><td><code>P1</code></td><td>[comportamento prometido]</td><td><span class="pill ok">provado</span></td><td>[contrato de API]</td><td class="bad">[falha]</td><td class="ok">[passa]</td><td><code>[script.sh:12]</code> · <a href="#">[log]</a></td></tr>
+      <tr id="P2"><td><code>P2</code></td><td>[...]</td><td><span class="pill warn">bloqueado</span></td><td>[e2e]</td><td>—</td><td>—</td><td>[motivo do bloqueio]</td></tr>
+    </tbody>
+  </table></div>
+  <details class="item" style="margin-top:16px"><summary><b>Script único usado nos dois lados</b></summary><div class="body"><pre><code>[#!/usr/bin/env bash
+set -euo pipefail
+...]</code></pre></div></details>
+</div></section>
+<section class="band tint" id="diario"><div class="wrap">
+  <h2>Diário</h2>
+  <details class="item ok"><summary><span class="meta">[AAAA-MM-DD HH:MM]</span><b>[Estágio 1: build]</b><span class="pill ok">ok</span></summary><div class="body"><pre><code>[comando + saída curta]</code></pre></div></details>
+  <details class="item warn"><summary><span class="meta">[AAAA-MM-DD HH:MM]</span><b>[Estágio 2: e2e]</b><span class="pill warn">bloqueado</span></summary><div class="body"><p>[o que aconteceu e o que destrava]</p></div></details>
+</div></section>
+<section class="band" id="limites"><div class="wrap">
+  <h2>Limites</h2>
+  <ul><li>[O que esta prova não cobre.]</li><li>[Ambiente difere de produção em X.]</li></ul>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

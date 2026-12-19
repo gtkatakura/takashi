@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa: [mercado/ferramentas]</title>
+<link rel="stylesheet" href="../kit/kit.css">
+<style>.grid-mx td{text-align:center}.grid-mx td small{display:block;color:var(--ink-2);font-size:.72rem}.grid-mx col.us{background:var(--accent-bg)}</style>
+<!-- Template: landscape-map (concorrentes / frameworks / catálogo). Job: tese primeiro, depois a grade cenário × opção,
+     depois o perfil de cada opção. Células levam uma nota de evidência, não só um ícone. Fontes e método por último. -->
+</head>
+<body>
+<header class="topbar"><div class="wrap">
+  <nav><a href="#tese">Tese</a><a href="#grade">Grade</a><a href="#perfis">Perfis</a><a href="#metodo">Método</a></nav>
+  <button class="theme-btn" data-theme-toggle>tema</button>
+</div></header>
+
+<section class="band hero" id="tese"><div class="wrap">
+  <p class="eyebrow">Mapa · [N] opções · [data de acesso]</p>
+  <h1>[Ninguém resolve X sem Y: é aí que entramos]</h1>
+  <p class="lede">[Eles vs nós em duas frases.]</p>
+  <dl class="kpis">
+    <div class="kpi"><dt>opções mapeadas</dt><dd>[42]</dd></div>
+    <div class="kpi"><dt>concorrentes diretos</dt><dd>[6]</dd></div>
+    <div class="kpi"><dt>fontes</dt><dd>[118]</dd></div>
+  </dl>
+</div></section>
+
+<section class="band" id="grade"><div class="wrap">
+  <h2>Cenário × opção</h2>
+  <div class="scroll"><table class="grid-mx">
+    <colgroup><col><col class="us"><col><col></colgroup>
+    <thead><tr><th>Cenário</th><th>[nós]</th><th>[opção A]</th><th>[opção B]</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">[cenário 1]</th><td class="v-y"><span class="dot"></span><small>[nota]</small></td><td class="v-p"><span class="dot"></span><small>[só via plugin]</small></td><td class="v-n"><span class="dot"></span><small>[—]</small></td></tr>
+      <tr><th scope="row">[cenário 2]</th><td class="v-p"><span class="dot"></span><small>[nota]</small></td><td class="v-y"><span class="dot"></span><small>[nota]</small></td><td class="v-u"><span class="dot"></span><small>[sem dado]</small></td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band tint" id="perfis"><div class="wrap">
+  <h2>Perfis</h2>
+  <div class="chips" data-filter="#profiles"><button class="chip" data-f="all">todas</button><button class="chip" data-f="direct">direto</button><button class="chip" data-f="partial">parcial</button><button class="chip" data-f="integrate">integrar</button></div>
+  <input class="search" data-search="#profiles" placeholder="buscar" aria-label="buscar perfis">
+  <div id="profiles">
+    <details class="item" data-tags="direct">
+      <summary><b>[Opção A]</b><span class="pill bad">direto</span><span class="meta">[licença] · [deploy] · [★ 12k]</span><span>[uma linha do que é]</span></summary>
+      <div class="body split" style="gap:16px">
+        <div><h3>Fortes</h3><ul><li>[...]</li></ul><h3>Fracos</h3><ul><li>[...]</li></ul></div>
+        <div><h3>Copiar / evitar</h3><ul><li><span class="pill ok">copiar</span> [...]</li><li><span class="pill bad">evitar</span> [...]</li></ul><p class="meta">Fontes: [url, acessado em data]</p></div>
+      </div>
+    </details>
+    <details class="item" data-tags="integrate">
+      <summary><b>[Opção B]</b><span class="pill info">integrar</span><span>[uma linha]</span></summary>
+      <div class="body"><p>[...]</p></div>
+    </details>
+  </div>
+</div></section>
+
+<section class="band" id="metodo"><div class="wrap">
+  <h2>Método e o que este mapa não afirma</h2>
+  <ul><li>Concorrente direto exige ≥3 fontes independentes.</li><li>Confiança: alta/média/baixa + URL + data de acesso + viés da fonte.</li><li>[O que erramos antes e corrigimos.]</li></ul>
+</div></section>
+<script src="../kit/kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+shared/defaults/agents/skills/readme/SKILL.md
+  s_4d856d88d7c35b::t_85c3c51dd13d35 1-56
+shared/defaults/agents/skills/readme/scripts/readme_check_test.py
+  s_4d856d88d7c35b::t_87ad703da9dec8 27-28
+  s_4d856d88d7c35b::t_88fe4d962859c4 1-26,29-63
+shared/defaults/agents/skills/readme/scripts/readme-check.py
+  s_4d856d88d7c35b::t_fa95b3d507a4d0 1-33,35-53,56-143
+  s_4d856d88d7c35b::t_87ad703da9dec8 34,54-55
+shared/defaults/agents/skills/readme/references/assets.md
+  s_4d856d88d7c35b::t_73925a4eac4e4a 1-34
+  s_4d856d88d7c35b::t_4e4c3b971e17fe 35
+shared/defaults/agents/prompts/readme.md
+  s_4d856d88d7c35b::t_2598ece0bdbbf6 1-8
+README.md
+  s_4d856d88d7c35b::t_0565d0677cab14 109
+shared/defaults/agents/skills/readme/references/style.md
+  s_4d856d88d7c35b::t_2b92478818b5d8 1-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "beb5ec91a08d5530a87a697a0533c7cc901c49fa",
+  "prompts": {},
+  "sessions": {
+    "s_4d856d88d7c35b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4344b60f-c291-4105-8da4-2335bd09871a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

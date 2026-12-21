@@ -1,0 +1,19 @@
+.gitignore
+  s_4d856d88d7c35b::t_05fd2d3e0ccd8f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f84a57d565fadb322ec79ad76c0bd3bdf4decc8c",
+  "prompts": {},
+  "sessions": {
+    "s_4d856d88d7c35b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4344b60f-c291-4105-8da4-2335bd09871a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

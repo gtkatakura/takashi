@@ -3,6 +3,7 @@
 # Skills, slash commands, agents and global instructions for coding agents (shared/defaults/agents).
 # Skills are copied into ~/.agents/skills for opencode and Codex, and ~/.claude/skills for Claude Code;
 # commands, agents, AGENTS.md and the opencode overlay are symlinks and update with this repo.
+# Claude Code and Codex get AGENTS.md as a copy inside a marked block: re-run this script after editing it.
 agents_src=~/.local/share/takashi/shared/defaults/agents
 opencode_dir=~/.config/opencode
 
@@ -49,6 +50,28 @@ link_agent_file "$agents_src/opencode/opencode.jsonc" "$opencode_dir/opencode.js
 
 green_text "Linking Claude Code commands"
 for prompt in "$agents_src"/prompts/*.md; do link_agent_file "$prompt" "$HOME/.claude/commands/$(basename "$prompt")"; done
+
+# Copy AGENTS.md into a marked block of a global instructions file, keeping everything around it.
+# Not a symlink: `rtk init` appends to these files and would write through it into this repo.
+write_agent_block() {
+  local dest=$1 begin='<!-- takashi:begin -->' end='<!-- takashi:end -->' kept
+  mkdir -p "$(dirname "$dest")"
+  if [[ "$(readlink -f "$dest")" == "$(readlink -f "$agents_src")"/* ]]; then
+    yellow_text "Skipping $dest: it links into this repo"
+    return
+  fi
+  if [ -e "$dest" ] && [ "$(grep -cxF "$begin" "$dest")" != "$(grep -cxF "$end" "$dest")" ]; then
+    yellow_text "Skipping $dest: its takashi block is missing a marker"
+    return
+  fi
+  kept=$([ ! -e "$dest" ] || awk -v b="$begin" -v e="$end" '$0 == b {skip = 1} !skip {print} $0 == e {skip = 0}' "$dest")
+  # Written in place, so a symlink to a file shared between agents stays a symlink
+  { [ -z "$kept" ] || printf '%s\n\n' "$kept"; echo "$begin"; cat "$agents_src/AGENTS.md"; echo "$end"; } >"$dest"
+}
+
+green_text "Writing global instructions for Claude Code and Codex"
+write_agent_block "$HOME/.claude/CLAUDE.md"
+write_agent_block "$HOME/.codex/AGENTS.md"
 
 # Codex discovers ~/.agents/skills directly. Its CLI invokes skills with $, not custom slash commands.
 green_text "Codex skills installed: type \$proof or select proof from /skills"

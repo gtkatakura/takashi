@@ -1,0 +1,31 @@
+macbook/install.sh
+  s_bb536c64b23112::t_9bcda8f79596eb 100,102
+  s_bb536c64b23112::t_6d072730e858d8 101,103
+README.md
+  s_bb536c64b23112::t_6d072730e858d8 108,232
+omarchy/install/terminal/app-ai-memory.sh
+  s_bb536c64b23112::t_9bcda8f79596eb 1-3,5-6
+  s_bb536c64b23112::t_6d072730e858d8 4,7
+shared/install/ai-memory.sh
+  s_bb536c64b23112::t_6d072730e858d8 1-6,8-50
+  s_bb536c64b23112::t_db8396e10503b2 7
+MANUAL_SETUP.md
+  s_bb536c64b23112::t_9bcda8f79596eb 15
+  s_bb536c64b23112::t_6d072730e858d8 13-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "64a798e40dadb52cc24e71452a719272f8cc42d2",
+  "prompts": {},
+  "sessions": {
+    "s_bb536c64b23112": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9e194107-486a-4f29-8cf8-1ba55896a734",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "gtkatakura <gt.katakura@gmail.com>"
+    }
+  }
+}

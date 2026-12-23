@@ -22,12 +22,13 @@ Several agents work at the same time on this machine. One of them is the lead: i
 
 - `$TMPDIR` is your scratch folder, on disk. Use it instead of `/tmp`, which is memory on many machines and has filled up before.
 - Delete only paths written out in full, or guarded as `"${DIR:?}/name"`: an empty variable once turned a cleanup into the parent folder.
-- One heavy command at a time. Your CPUs are already pinned; pass the same number to tools that ask for a worker count.
-- A timing taken while others build is noise. Count something stable (instructions, allocations, bytes, requests), or ask the lead for a quiet window.
+- Writing needs no turn; heavy commands take one. The whole test suite, a full build, a linter over the repository, a browser, containers: `<run> -- <command>`. It waits for free cores and memory, then behaves like the command itself. A line saying it waits is a queue and not a hang, so give it a long timeout or put it in the background and keep writing. Exit code 125 means the command never ran: read the line above it, it is not a failed test. Typechecking or testing the one package you touched runs directly.
+- A timing counts only from `<run> --load alone -- <command>`, which gets the machine to itself. Prefer to count what never varies: instructions, allocations, bytes, requests.
 
 ## What counts as done
 
 - The cause is fixed where it starts, and a test fails without your change and passes with it. Run it both ways and keep both outputs.
+- Where a mistake is expensive and quiet (money, permissions, stored data, state that changes), test the tests. Try zero, a negative, a fraction and a value past each limit; assert how a refusal fails, since one that silently does nothing also passes. Then plant two or three one-line defects in a copy under `$TMPDIR`, one at a time, and report which the tests caught. One that survives is a missing test.
 - Every claim in the report is marked: verified (with the command and its result), inferred, or not checked.
 - When you disagree with the brief or a finding after reading the code, say so with the evidence and leave that part alone.
 

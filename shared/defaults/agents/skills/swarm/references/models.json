@@ -1,0 +1,7 @@
+{
+  "mechanical": { "claude": ["haiku", ""], "codex": ["luna", "low"], "agy": ["carbon", "low"] },
+  "routine": { "claude": ["sonnet", "medium"], "codex": ["sol", "medium"], "agy": ["carbon", "medium"] },
+  "build": { "claude": ["opus", "medium"], "codex": ["sol", "high"], "agy": ["neon", "high"] },
+  "screen": { "claude": ["opus", "medium"], "codex": ["terra", "medium"], "agy": ["neon", "high"] },
+  "hard": { "claude": ["opus", "xhigh"], "codex": ["astra", "xhigh"], "agy": ["neon", "xhigh"] }
+}

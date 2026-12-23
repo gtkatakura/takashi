@@ -96,7 +96,7 @@ The setup works on your real home folder and on the whole system, with `sudo`. T
 | Settings of the coding agents | A status line, which replaces yours. No telemetry, no co-author lines, no self-update |
 | `~/.config/.bunfig.toml`, `~/.config/aube/config.toml` | Overwritten with the guards. npm, pnpm, uv and mise get single settings |
 | `~/.claude`, `~/.agents`, `~/.codex`, `~/.config/opencode` | The agent harness. A real file is never replaced by a link |
-| [ai-memory](https://aimemory.sh) | A local service that records your Claude Code and Codex sessions on this machine |
+| [ai-memory](https://aimemory.sh) | A local service that records the sessions of Claude Code, Codex, opencode and Antigravity on this machine |
 | Omarchy itself | A full system update first. Docker starts at boot, a container writes container names into `/etc/hosts`, and your user joins the `kvm` and `libvirt` groups. Hyprland loads three small files from the clone |
 | macOS itself | Homebrew packages, Rosetta 2, and one line in the Ghostty settings |
 

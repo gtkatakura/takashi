@@ -11,7 +11,7 @@ Every file and setting the setup scripts write, besides the [packages they insta
 | `~/.local/share/takashi` | Deleted and cloned again on every run | [`omarchy/boot.sh`](../omarchy/boot.sh), [`macbook/boot.sh`](../macbook/boot.sh) |
 | Global git config | The aliases of this setup are set | [`set-git-aliases.sh`](../shared/install/terminal/set-git-aliases.sh) |
 | `~/.claude`, `~/.agents`, `~/.codex/AGENTS.md`, `~/.config/opencode` | The [agent harness](agent-harness.md): skills copied, commands and agents linked, instructions in a marked block | [`agent-skills.sh`](../shared/install/agent-skills.sh) |
-| ai-memory | A local service, hooks and an MCP server for Claude Code and Codex. It records every session on this machine | [`ai-memory.sh`](../shared/install/ai-memory.sh) |
+| ai-memory | A local service, hooks and an MCP server for Claude Code, Codex, opencode and Antigravity, on port 19374. It records every session on this machine | [`ai-memory.sh`](../shared/install/ai-memory.sh) |
 
 ### Settings of the coding agents
 
@@ -83,7 +83,7 @@ The `source` line loads the [aliases](../shared/defaults/bash/aliases.sh), the p
 There is no uninstall command. By hand:
 
 1. Remove the `source` line from your startup file, before you delete the clone.
-2. Run `ai-memory uninstall --apply`.
+2. Run `ai-memory uninstall --apply --mcp-url http://127.0.0.1:19374/mcp`. It keeps the recorded notes.
 3. Remove the block between `<!-- takashi:begin -->` and `<!-- takashi:end -->` in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`.
 4. Remove the settings above that you do not want.
 5. Delete `~/.local/share/takashi`, and the links that pointed into it.

@@ -75,7 +75,7 @@ Every tool the setup scripts install, per system. The Omarchy side is one file p
 | pi | included | yes | Coding agent. On macOS, through mise |
 | Antigravity CLI, Grok CLI | yes | yes | Coding agents, through mise |
 | Agent skills | yes | yes | The [agent harness](agent-harness.md) |
-| [ai-memory](https://aimemory.sh) | yes | yes | Local memory server shared by Claude Code and Codex. Hooks record every session on this machine, MCP searches them, and the notes are markdown files |
+| [ai-memory](https://aimemory.sh) | yes | yes | Local memory server shared by Claude Code, Codex, opencode and Antigravity. Hooks record every session on this machine, MCP searches them, and the notes are markdown files |
 | Herdr | included | Apple Silicon | Terminal multiplexer and desktop app for coding agents |
 | RTK | when missing | yes | Trims command output before it reaches an agent |
 | ccusage | when missing | yes | Usage and cost of Claude Code, from its local logs |

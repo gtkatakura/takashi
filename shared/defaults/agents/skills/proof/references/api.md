@@ -28,23 +28,26 @@ One script, the side's address from `proof env`:
 proof env base URL=http://127.0.0.1:4101 && proof env change URL=http://127.0.0.2:4102
 ```
 
-```sh
-# $PROOF_RUN/scripts/refuse-empty-name.sh: prints one JSON object, so the kit can compare fields
-status=$(curl -sS -o "$PROOF_OUT/body.json" -w '%{http_code}' -X POST "$URL/items" \
-  -H 'content-type: application/json' -d '{"name":""}')
-jq -n --arg s "$status" --slurpfile b "$PROOF_OUT/body.json" '{status: ($s | tonumber), body: $b[0]}'
+```ts
+// $PROOF_RUN/scripts/refuse-empty-name.ts: the report shows each exchange, both answers side by side
+const { requests } = await import(`${process.env.PROOF_KIT}/capture.ts`);
+await requests(async ({ send, check }) => {
+  const r = await send("Add an item with an empty name", "POST /items", { body: { name: "" } });
+  check("the empty name is refused", r.status === 422);
+});
 ```
 
 ```sh
-proof claim refuse-empty --text "An empty name is refused" --method "request pair" --expect changed --as json \
+proof claim refuse-empty --text "An empty name is refused" --method "request pair" --show requests --expect changed --as json \
   --assert "422 with the error 'name is required' instead of 201" --match '"status": 422'
-proof pair refuse-empty --self --ignore-key id --ignore-key createdAt -- 'sh "$PROOF_RUN/scripts/refuse-empty-name.sh"'
+proof pair refuse-empty --self --ignore-key id --ignore-key createdAt -- 'bun "$PROOF_RUN/scripts/refuse-empty-name.ts"'
 ```
 
+- `send` names the exchange for the reader and prints it as JSON for the kit; `check` puts a line per assertion under it, `ok` or `fails` on each side. A flow of several calls is one script with several `send`s.
 - Ids and timestamps move on every run: `--self` shows which, `--ignore-key` and `--ignore` remove them.
 - A refusal shows the real status and error body, never a paraphrase.
 - A route the base does not have is still a pair: the base's 404 is the "before".
-- Sign in inside the script. Keep the token in a shell variable and a cookie jar in `mktemp`, never in `$PROOF_OUT`, the output or `proof env`. The kit blanks `authorization`, `cookie`, `set-cookie`, `x-csrf-token` and `x-api-key` lines, as a last line of defence only.
+- Sign in inside the script and keep the token in a variable, never in `$PROOF_OUT`, the output or `proof env`. `requests` blanks request headers and JSON fields named like a secret (`token`, `password`, `apiKey`), and the kit blanks `authorization`, `cookie`, `set-cookie`, `x-csrf-token` and `x-api-key` lines: a last line of defence only.
 - A session cookie belongs to a host, not a port: two sides on one loopback address overwrite each other's session. Serve them on two addresses (`127.0.0.1` and `127.0.0.2`; macOS needs the second one added as an alias) or sign in to one side at a time.
 - Same data on both sides: seed each from the same script before the pair.
 

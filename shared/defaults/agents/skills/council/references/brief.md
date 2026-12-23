@@ -1,19 +1,18 @@
 # Seat brief
 
-Fill in the brackets. Every council seat gets the same text, with only `<seat>` changed. In a split, each seat gets its own task and worktree.
+Fill in the brackets. Every seat gets the same text, with only `<seat>` changed.
 
 ```
 You are one seat on a council answering the question below on your own.
 
 ## Question
-[One neutral paragraph: what to decide, review, diagnose or build.]
+[One neutral paragraph: what to decide, review or diagnose.]
 
 ## Context
 [Paths to read. Constraints: stack, deadline, budget. Facts already verified, with how.]
 
 ## Rules
-- [Council] Read-only: change nothing in the repo. Throwaway checks go in a temp dir.
-- [Split] Work only in this folder and on its branch; commit there. Touch nothing outside it.
+- Read-only: change nothing in the repo. Throwaway checks go in a temp dir.
 - Start no other agents. Send nothing outside this machine.
 - Mark every claim: verified (ran or read it, with file:line or command), inferred, or guess.
 

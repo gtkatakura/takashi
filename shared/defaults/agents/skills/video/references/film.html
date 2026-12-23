@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- A film as one page. render(t) draws second t from the timeline and nothing else: no timers, no CSS transitions,
+     no Math.random, no state carried from the frame before. Open it in a browser to play and scrub. -->
+<html><head><meta charset="utf-8"><title>Film</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  body { background: #000; overflow: hidden; font-family: system-ui, sans-serif }
+  #film { position: relative; width: 1920px; height: 1080px; background: #101416; color: #eef2f3; overflow: hidden; transform-origin: 0 0 }
+  .scene { position: absolute; inset: 0 0 160px; padding: 110px 140px }
+  h1 { font-size: 112px; line-height: 1.08; letter-spacing: -.02em; max-width: 1500px }
+  #captions { position: absolute; left: 0; right: 0; bottom: 56px; text-align: center; font-size: 44px; line-height: 1.3; white-space: pre-line }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; accent-color: #7cc4b8 }
+</style>
+<script src="audio/timeline.js"></script></head>
+<body><div id="film">
+  <!-- One .scene per scene of script.json, with the same id. data-cue: the moment it appears. -->
+  <div class="scene" id="problem"><h1 data-cue="problem">The problem</h1><h1 data-cue="turn">What changes</h1></div>
+  <div id="captions"></div>
+</div>
+<script>
+const TL = window.TIMELINE, $ = (q, el = document) => [...el.querySelectorAll(q)];
+const clamp = (x) => Math.max(0, Math.min(1, x)), ease = (x) => 1 - (1 - clamp(x)) ** 3;
+const scene = (id) => TL.scenes.find((s) => s.id === id);
+// 0 before the cue, 1 once `seconds` have passed since it. Every movement is a function of this.
+const since = (t, id, cue, seconds = 0.45) => ease((t - (cue ? scene(id).cues[cue] : scene(id).start)) / seconds);
+
+window.DURATION = TL.duration;
+window.render = (t) => {
+  for (const el of $(".scene")) {
+    const s = scene(el.id), i = TL.scenes.indexOf(s), from = i ? s.start - 0.25 : 0, to = TL.scenes[i + 1] ? s.next - 0.25 : TL.duration;
+    el.style.display = t >= from && t < to ? "" : "none";
+    for (const item of $("[data-cue]", el)) { const k = since(t, el.id, item.dataset.cue); item.style.opacity = k; item.style.transform = `translateY(${(1 - k) * 24}px)`; }
+  }
+  document.getElementById("captions").textContent = TL.captions.find((c) => t >= c[1] && t < c[2])?.[0] ?? "";
+};
+
+if (!new URLSearchParams(location.search).has("render")) {
+  // Preview: fits the window, plays the narration, scrubs with the bar, and stops or starts on space.
+  const film = document.getElementById("film"), fit = () => { film.style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`; }; fit(); addEventListener("resize", fit);
+  const audio = new Audio("audio/narration.wav"), bar = Object.assign(document.createElement("input"), { id: "bar", type: "range", min: 0, max: TL.duration, step: 0.01, value: 0 }); document.body.append(bar);
+  bar.oninput = () => { audio.currentTime = bar.value; }; addEventListener("keydown", (e) => { if (e.code === "Space") { e.preventDefault(); audio.paused ? audio.play() : audio.pause(); } });
+  (function tick() { bar.value = audio.currentTime; render(audio.currentTime); requestAnimationFrame(tick); })();
+}
+</script></body></html>

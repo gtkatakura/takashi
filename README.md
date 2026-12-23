@@ -234,6 +234,7 @@ Each system has its folder, and what both use is in `shared/`.
 |---|---|
 | Every tool, per system | [`docs/whats-installed.md`](docs/whats-installed.md) |
 | Every file the setup writes | [`docs/what-it-changes.md`](docs/what-it-changes.md) |
+| How to share ai-memory between machines | [`docs/ai-memory-sync.md`](docs/ai-memory-sync.md) |
 | The commands, agents and pinned skills | [`docs/agent-harness.md`](docs/agent-harness.md) |
 | The guards, and what to do when one stops you | [`docs/dependency-guards.md`](docs/dependency-guards.md) |
 | Where the cost of Claude Code goes, measured | [`docs/token-cost/README.md`](docs/token-cost/README.md) |

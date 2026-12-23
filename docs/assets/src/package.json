@@ -1,0 +1,14 @@
+{
+  "name": "readme-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "draw": "bun readme-assets.ts",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "opentype.js": "2.0.2"
+  }
+}

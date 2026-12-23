@@ -10,3 +10,6 @@
 6. Steam accounts (Omarchy): steam-account add <name> for each one, then log in once with "remember me" (labs is the default Flatpak Steam)
 7. Figma MCP (Omarchy): opencode mcp auth figma
 8. HyprMac (macOS): open it once and grant Accessibility (System Settings → Privacy & Security → Accessibility). The Hypr key is Caps Lock: leave it as "⇪ Caps Lock" in System Settings → Keyboard → Keyboard Shortcuts → Modifier Keys, on each keyboard
+9. ai-memory: open Codex, run /hooks and trust the ai-memory hooks. Codex sessions are not recorded before that
+  1. Read the notes in Obsidian (macOS): Open folder as vault, then ~/Library/Application Support/ai-memory/wiki
+  2. Undo: ai-memory uninstall --apply

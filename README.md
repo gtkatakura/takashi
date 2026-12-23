@@ -105,6 +105,7 @@ bash <(curl -fsSL setup.gtkatakura.com/install.sh)
 
 - **Herdr** (Apple Silicon Macs) - Terminal multiplexer and desktop app for coding agents, installed through Homebrew
 - **Coding agents** (macOS) - Claude Code, Codex, Antigravity CLI, pi, oh-my-pi, opencode and Grok CLI, installed through mise at their latest version (Omarchy ships them the same way and gets Antigravity CLI and Grok CLI from `omarchy/install/terminal/app-antigravity.sh` and `app-grok.sh`)
+- **[ai-memory](https://aimemory.sh)** (macOS and Omarchy) - Local memory server shared by Claude Code and Codex: hooks record every session on this machine, MCP searches them, and the notes are markdown files. Installed from its Homebrew tap or the AUR, so the 7-day cooldown does not cover it. `shared/install/ai-memory.sh` wires the agents and leaves out the sessions from before the install
 - **LM Studio** - Desktop app for running local language models
 - **Agent skills** (macOS and Omarchy) - Skills for opencode, Claude Code and Codex (PR shipping, reviews, library spikes, research studies, parity studies of a challenger against the tool it wants to replace, refactoring, evidence before claiming done, before and after proof of a change, a realistic skeptic that tests an idea in a fresh subagent, CI tuning with per-stack cache strategies and cold and warm benchmarks, a council of Claude, Codex and Antigravity seats inside the Herdr app, a UI review of a running app on an emulated phone and slow network, twenty tested HTML page templates for technical reports, reviews, status boards and decks on one shared kit, a README audit and rewrite to one house style with generated banner SVGs) plus pinned third-party skills. Claude Code and opencode get slash commands such as `/proof`; in Codex, type `$proof` or select `proof` from `/skills`. Opencode also gets `reviewer` and `frontend` agents (Figma, Chrome DevTools and Playwright MCP). The global instructions reach opencode, Claude Code and Codex. All of it is kept in `shared/defaults/agents`. To install or refresh them without running the full machine setup: `bash -c 'source ~/.local/share/takashi/shared/defaults/bash/utils.sh; source ~/.local/share/takashi/shared/install/agent-skills.sh'`.
 
@@ -228,6 +229,7 @@ After installation, complete the setup with tasks in [MANUAL_SETUP.md](MANUAL_SE
 6. **Steam Accounts** (Omarchy) - Add each account with `steam-account add <name>` and log in once, with "remember me"
 7. **Figma MCP** (Omarchy) - Sign in once with `opencode mcp auth figma`
 8. **HyprMac** (macOS) - Grant the Accessibility permission on first launch and keep Caps Lock as Caps Lock in the Modifier Keys settings
+9. **ai-memory** - Trust its hooks in Codex with `/hooks`
 
 ## Platform Differences
 

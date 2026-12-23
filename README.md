@@ -142,7 +142,7 @@ A skill is a folder of instructions that an agent loads when the task matches. T
 npx skills add https://github.com/gtkatakura/takashi/tree/main/shared/defaults/agents/skills -g -s '*'
 ```
 
-It needs Node. For one skill, put its name in the place of the star: `-s proof`. The helper scripts of `git-watch-commits`, `mission`, `proof`, `swarm` and `video` run on Bun, and those of `ci-tune` and `readme` on Python 3.
+It needs Node. For one skill, put its name in the place of the star: `-s proof`. The helper scripts of `git-watch-commits`, `mission`, `proof`, `swarm` and `video` run on Bun, those of `ci-tune` on Python 3, and those of `readme` on both.
 
 The slash commands, the opencode agents, the global instructions and the [skills from other authors](docs/agent-harness.md#skills-from-other-authors) come only with the full setup.
 

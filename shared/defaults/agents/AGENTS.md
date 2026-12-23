@@ -28,6 +28,7 @@ Loaded in every opencode, Claude Code and Codex session. `shared/install/agent-s
 
 - Prefer TypeScript run with Bun for scripts, CLIs and AI tooling (skill helpers, agents, LLM integrations). Avoid Python when TypeScript + Bun can do the job; when it cannot, say why.
 - JS/TS projects use Bun only, with a root `mise.toml` (pinned tools, `minimum_release_age = "7d"`) and a root `bunfig.toml` (`[install] minimumReleaseAge = 604800`).
+- Where an icon helps (an app, a page, a picture, a video), use Lucide, unless the project already has its own set. Without a package, `bun ~/.local/share/takashi/shared/defaults/agents/skills/readme/scripts/lucide-icons.ts <icons.ts> <name>...` copies only the icons in use.
 - Before making a video with fframes, read `~/.local/share/takashi/shared/defaults/agents/notes/fframes.md`.
 - Call tools by bare name (`gh`, `bun`), never by an absolute install path. If a tool is missing, say how to install it (`mise use -g ...`) instead of working around it.
 

@@ -19,7 +19,7 @@ On each machine, after the takashi setup:
 
 The first run compiles one tool, `ai-memory-wikisync`, because ai-memory publishes no build of it. On macOS that needs the Xcode command line tools, which Homebrew already asks for.
 
-**Use a private repository.** The pages hold the text of your prompts. ai-memory removes the tokens and keys it recognizes, and nothing else.
+**Use a private repository.** The pages hold text from your prompts, and from the last command that failed in each session. ai-memory removes the tokens and keys it recognizes, and nothing else.
 
 ## Use it
 
@@ -34,9 +34,13 @@ The first run compiles one tool, `ai-memory-wikisync`, because ai-memory publish
 
 | Shared | Stays on its machine |
 |---|---|
-| The summary of each session, written when the session ends | Handoffs and the inbox |
+| The summary of each session | Handoffs and the inbox |
 | Notes, decisions, rules, gotchas and procedures | The raw events behind each summary |
 | Edits to any of them | Deletes. To remove a page everywhere, delete it on each machine and in the repository |
+
+A session summary is a log, not a conclusion. It has the start of each prompt, how many tools ran, and up to 240 characters of the last error. What was decided is not in it: for that, ask the agent to save a decision or a note.
+
+The page is written when the session ends and each time it is compacted. opencode and Antigravity write it after each turn. So it can reach the other machine while the session is still open.
 
 ## When two machines edit the same page
 

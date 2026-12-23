@@ -1,262 +1,251 @@
-# Takashi Development Environment
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-hero-dark.svg">
+  <img src="docs/assets/banner-hero-light.svg" alt="takashi: one command sets up the whole machine. Shell, apps, coding agents and guards on package downloads, on Omarchy and macOS. Or take only the agent skills, for Claude Code, Codex and opencode, such as proof, review-changes, work-verify-claims, swarm, mission, git-pr, ci-tune, research, parity, video, ui-review, code-simplify. The command is bash &lt;(curl -fsSL setup.gtkatakura.com/install.sh). It edits files in your home folder: read what it changes first." width="100%">
+</picture>
 
-A comprehensive development environment setup for Omarchy and macOS, providing a curated collection of tools and applications for modern software development.
+<p align="center">
+  <a href="#what-it-does"><b>What it does</b></a> &nbsp;·&nbsp;
+  <a href="#set-up-a-machine"><b>Set up</b></a> &nbsp;·&nbsp;
+  <a href="#what-it-changes">What it changes</a> &nbsp;·&nbsp;
+  <a href="#agent-harness"><b>Agent harness</b></a> &nbsp;·&nbsp;
+  <a href="#take-only-the-skills">Only the skills</a> &nbsp;·&nbsp;
+  <a href="#dependency-download-guards">Guards</a> &nbsp;·&nbsp;
+  <a href="#make-it-yours">Make it yours</a> &nbsp;·&nbsp;
+  <a href="#repository-layout">Layout</a>
+</p>
 
-## Quick Start
+# takashi
 
-One command for every machine. It detects the system and runs that system's setup:
+The scripts that set up my machines, on [Omarchy](https://omarchy.org) and macOS, and the agent harness I use on them: skills, commands and global instructions for Claude Code, Codex and opencode. Run it all with one command, or take only the skills. [setup.gtkatakura.com](https://setup.gtkatakura.com) shows each piece in depth.
 
-```bash
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-what-it-does-dark.svg">
+  <img src="docs/assets/section-what-it-does-light.svg" alt="What it does: takashi / machine setup · agent harness · package guards" width="100%">
+</picture>
+
+## What it does
+
+takashi turns a fresh install into a machine ready for web, mobile (React Native and Android) and DevOps work. It has three parts:
+
+| Part | What you get |
+|---|---|
+| Machine setup | Browsers, editors, terminal tools, containers, coding agents, shell and git aliases: [the full list, per system](docs/whats-installed.md) |
+| [Agent harness](#agent-harness) | Skills, slash commands and global instructions, shared by Claude Code, Codex and opencode |
+| [Package guards](#dependency-download-guards) | A 7-day cooldown on what Bun, npm, pnpm, uv and mise download, and a malware scanner in Bun |
+
+```sh
+bash <(curl -fsSL setup.gtkatakura.com/install.sh)
+npx skills add https://github.com/gtkatakura/takashi/tree/main/shared/defaults/agents/skills -g -s '*'
+```
+
+The first line sets up the whole machine. Read [what it changes](#what-it-changes) before you run it. The second line installs only the skills, and leaves the rest of the machine alone.
+
+This is one person's setup, not a framework. It has no menu to pick parts from: to leave something out, [make it yours](#make-it-yours).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-set-up-a-machine-dark.svg">
+  <img src="docs/assets/section-set-up-a-machine-light.svg" alt="Set up a machine: takashi / Omarchy · macOS · one command" width="100%">
+</picture>
+
+## Set up a machine
+
+On the machine you want to set up, run this in Bash or zsh:
+
+```sh
 bash <(curl -fsSL setup.gtkatakura.com/install.sh)
 ```
 
-| System | Before running |
-| --- | --- |
-| Omarchy (Arch Linux) | [Omarchy](https://omarchy.org/) 4 or later must be installed |
-| macOS | Nothing: Homebrew is installed when it is missing |
+| System | Before you run it |
+|---|---|
+| Omarchy | Version 4 or later, on x86_64 |
+| macOS | Nothing on Apple Silicon: Homebrew is installed when it is missing. On an Intel Mac, install Homebrew first |
 
-`TAKASHI_REF=<branch>` in front of the command installs from a branch, for example to test a PR before it is merged.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-one-command-dark.svg">
+  <img src="docs/assets/diagram-one-command-light.svg" alt="What one command does. install.sh is this repository's boot.sh: it reads the system's name. On any system other than Omarchy and macOS it stops and changes nothing. On Omarchy: 1, clone: deletes ~/.local/share/takashi, clones it again. 2, check and update: needs x86_64, asks for sudo, updates the system. 3, shared setup: package guards, agent settings, git aliases. 4, terminal: a line in ~/.bashrc, CLI tools, Docker at boot. 5, agent harness: skills, commands, global instructions. 6, desktop: apps, Steam, Hyprland keys; offers a reboot. On macOS: 1, Homebrew, git, clone: deletes ~/.local/share/takashi, clones it again. 2, shell and apps: a line in ~/.bash_profile, casks and formulas. 3, shared setup: package guards, agent settings, git aliases. 4, coding agents: Claude Code, Codex and five more, with mise. 5, agent harness: skills, commands, global instructions. 6, the rest: ai-memory, more CLI tools, Rosetta 2 with sudo. The shared setup and the agent harness run from the same files in shared/ on both systems." width="100%">
+</picture>
 
-## What's Included
+`install.sh` is this repository's [`boot.sh`](boot.sh). It reads the system's name, then runs [`omarchy/boot.sh`](omarchy/boot.sh) or [`macbook/boot.sh`](macbook/boot.sh) from GitHub.
 
-### Web Browsers
+Run the same command again to update. It fetches the newest version and goes through every step again. To install from a branch, for example to test a pull request, name the branch:
 
-- **Brave Browser** - Privacy-focused browser with built-in ad blocking
-- **Google Chrome** (macOS) - Popular web browser by Google
-- **Firefox** (macOS) - Open-source browser by Mozilla
+```sh
+TAKASHI_REF=<branch> bash <(curl -fsSL setup.gtkatakura.com/install.sh)
+```
 
-### Code Editors & IDEs
+### After the setup
 
-- **Cursor** - AI-powered code editor built on VS Code
-- **Orca** (Omarchy) - Agent development environment for running coding agents in parallel
-- **Visual Studio Code** (macOS) - Popular code editor by Microsoft
-- **Vim** - Command-line text editor
-- **Android Studio** - Official IDE for Android development
-- **JetBrains Toolbox** - Application launcher for JetBrains IDEs
+Some steps need you: `gh auth login`, browser and editor sync, SSH keys in 1Password, and a few permissions. [MANUAL_SETUP.md](MANUAL_SETUP.md) lists them.
 
-### Terminal Tools & Utilities
+On Omarchy, install Claude Code, Codex and opencode from Omarchy's own packages. This setup adds only Antigravity CLI and Grok CLI there. On macOS it installs them all.
 
-- **AWS CLI** - Command line interface for Amazon Web Services
-- **GitHub CLI (gh)** - Command line tool for GitHub
-- **jq** - Command-line JSON processor
-- **yq** - Command-line YAML processor
-- **Hyperfine** - Command-line benchmarking tool
-- **Pastel** - Command-line tool to generate, analyze and manipulate colors
-- **Heroku CLI** - Command line interface for Heroku platform
-- **grpcurl** - Tool for interacting with gRPC servers
-- **mkcert** - Create locally-trusted development certificates
-- **Comby** - Structural code search and replace tool
-- **Watchman** - File watching service by Facebook
-- **eza** (macOS) - Modern replacement for ls
-- **zoxide** (macOS) - Smart cd command that learns your habits
-- **mise** (macOS) - Runtime version manager
-- **gnupg** (macOS) - GNU Privacy Guard
-- **lazygit** (macOS) - Terminal UI for git commands
-- **lazydocker** (macOS) - Terminal UI for docker commands
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-what-it-changes-dark.svg">
+  <img src="docs/assets/section-what-it-changes-light.svg" alt="What it changes: takashi / startup file · agent settings · sudo" width="100%">
+</picture>
 
-### Charm.sh CLI Tools
+## What it changes
 
-- **freeze** - Generate images of code and terminal output
-- **glow** - Terminal markdown renderer
-- **mods** - AI for the command line
-- **sequin** - Generate sequences
-- **vhs** - Generate terminal recordings
+The setup works on your real home folder and on the whole system, with `sudo`. These are the main changes. [Every file it writes](docs/what-it-changes.md) is listed in the docs.
 
-### Database Tools
+| Where | What happens |
+|---|---|
+| `~/.local/share/takashi` | Deleted and cloned again on every run. Changes you made there are lost |
+| `~/.bashrc` on Omarchy, `~/.bash_profile` on macOS | One new line, which loads the aliases and the prompt. For zsh, add the same line to `~/.zshrc` |
+| Git | Global aliases, such as `git ls` and `git publish` |
+| Settings of the coding agents | A status line, which replaces yours. No telemetry, no co-author lines, no self-update |
+| `~/.config/.bunfig.toml`, `~/.config/aube/config.toml` | Overwritten with the guards. npm, pnpm, uv and mise get single settings |
+| `~/.claude`, `~/.agents`, `~/.codex`, `~/.config/opencode` | The agent harness. A real file is never replaced by a link |
+| [ai-memory](https://aimemory.sh) | A local service that records your Claude Code and Codex sessions on this machine |
+| Omarchy itself | A full system update first. Docker starts at boot, a container writes container names into `/etc/hosts`, and your user joins the `kvm` and `libvirt` groups. Hyprland loads three small files from the clone |
+| macOS itself | Homebrew packages, Rosetta 2, and one line in the Ghostty settings |
 
-- **DBeaver Community** - Universal database tool and SQL client
+There is no uninstall command. The docs say [how to undo it by hand](docs/what-it-changes.md#undo-it).
 
-### Communication & Collaboration
+The aliases `cc`, `cx` and `aa` start Claude Code, Codex and Antigravity CLI **without permission prompts**. Type the full command name when you want the prompts.
 
-- **Discord** - Voice and text communication platform
-- **Slack** - Team communication and collaboration platform
-- **Zoom** (macOS) - Video conferencing software
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-agent-harness-dark.svg">
+  <img src="docs/assets/section-agent-harness-light.svg" alt="Agent harness: takashi / skills · commands · global instructions" width="100%">
+</picture>
 
-### Productivity & Note-taking
+## Agent harness
 
-- **HyprMac** (macOS) - Tiling window manager in the style of Hyprland: automatic layout, ten workspaces, keyboard-first
-- **Raycast** (macOS) - Productivity tool and launcher
-- **SuperWhisper** - Voice-to-text transcription tool (on Omarchy, the dictation backend for F9 and Right Alt)
-- **Obsidian** (macOS) - Knowledge base and note-taking app
-- **Notion** (macOS) - All-in-one workspace for notes and collaboration
-- **Figma** (macOS) - Collaborative design tool
-- **Spotify** (macOS, Omarchy) - Music streaming service
+A skill is a folder of instructions that an agent loads when the task matches. These are the ones I wrote:
 
-### Development & API Tools
+| When you need to | Skill | What it does |
+|---|---|---|
+| **Trust a result** | [`work-verify-claims`](shared/defaults/agents/skills/work-verify-claims/SKILL.md) | Labels each claim as verified or inferred, and says what was not tested. It loads by itself |
+| | [`proof`](shared/defaults/agents/skills/proof/SKILL.md) | Turns a task's description into promises, runs one script on the base and on the change, and gives a verdict per promise |
+| | [`skeptic`](shared/defaults/agents/skills/skeptic/SKILL.md) | Sends an idea or a plan to a fresh subagent that looks for what breaks, and accepts what holds |
+| **Review** | [`review-changes`](shared/defaults/agents/skills/review-changes/SKILL.md) | Reviews a pull request, local changes or a plan on three axes: standards, spec and failures. It changes nothing |
+| | [`git-watch-commits`](shared/defaults/agents/skills/git-watch-commits/SKILL.md) | Reviews or fixes each new commit against a checklist, and spends no tokens while none lands |
+| | [`ui-review`](shared/defaults/agents/skills/ui-review/SKILL.md) | Drives a running web app on an emulated phone and a slow network. Each problem comes with a screenshot or a measurement |
+| **Ship** | [`git-pr`](shared/defaults/agents/skills/git-pr/SKILL.md) | Pushes, follows CI until it is green on the last commit, and keeps the pull request description true |
+| | [`ci-tune`](shared/defaults/agents/skills/ci-tune/SKILL.md) | Makes pull request CI faster, one change at a time, with cold and warm benchmarks |
+| | [`readme`](shared/defaults/agents/skills/readme/SKILL.md) | Audits or rewrites a README to one house style, with generated banners. This page came from it |
+| **Change code** | [`code-simplify`](shared/defaults/agents/skills/code-simplify/SKILL.md) | Refactors in small verified steps, one simplification per commit |
+| | [`code-spike-library`](shared/defaults/agents/skills/code-spike-library/SKILL.md) | Tests a library before you adopt it, with a pass or fail check per capability |
+| **Decide** | [`research`](shared/defaults/agents/skills/research/SKILL.md) | Runs a study that supports one decision, with independent authors, a separate judge and an audit |
+| | [`parity`](shared/defaults/agents/skills/parity/SKILL.md) | Compares a tool with the one it wants to replace, and maps each gap |
+| | [`council`](shared/defaults/agents/skills/council/SKILL.md) | Asks Claude, Codex and Antigravity the same question, then weighs the answers. It needs the Herdr desktop app |
+| **Run long or parallel work** | [`mission`](shared/defaults/agents/skills/mission/SKILL.md) | Keeps the plan, the progress and the decisions in one file, and writes the status, a live page and the handoff from it |
+| | [`swarm`](shared/defaults/agents/skills/swarm/SKILL.md) | Leads a swarm of agents planned as a dependency graph, with a model per task, a worktree each, one queue for heavy commands and review by another vendor |
+| **Present** | [`page-templates`](shared/defaults/agents/skills/page-templates/SKILL.md) | Twenty tested HTML templates for reports, reviews, status boards and decks |
+| | [`video`](shared/defaults/agents/skills/video/SKILL.md) | Makes a narrated video from one script file, which drives the voice, the captions and the checks |
 
-- **Postman** - API development and testing platform
+[setup.gtkatakura.com/agent-harness](https://setup.gtkatakura.com/agent-harness) shows how they work.
 
-### Containerization & Virtualization
+### Take only the skills
 
-- **Docker** - Container platform
-- **Docker Compose** - Multi-container Docker applications
-- **OrbStack** (macOS) - Fast container and Linux VM runner for macOS
-- **VirtualBox** - Virtualization software
-- **QuickEmu** - Quickly create and run virtual machines
-- **QEMU/KVM** - Virtualization tools for Android emulation
+```sh
+npx skills add https://github.com/gtkatakura/takashi/tree/main/shared/defaults/agents/skills -g -s '*'
+```
 
-### Mobile Development
+It needs Node. For one skill, put its name in the place of the star: `-s proof`. The helper scripts of `git-watch-commits`, `mission`, `proof`, `swarm` and `video` run on Bun, and those of `ci-tune` and `readme` on Python 3.
 
-- **Android Platform Tools** (macOS) - ADB and other Android development tools
-- **Vysor** - View and control Android devices
-- **Expo Orbit** (macOS) - Launch builds and manage simulators
+The slash commands, the opencode agents, the global instructions and the [skills from other authors](docs/agent-harness.md#skills-from-other-authors) come only with the full setup.
 
-### AI & ML
+### Where the full setup puts it
 
-- **Herdr** (Apple Silicon Macs) - Terminal multiplexer and desktop app for coding agents, installed through Homebrew
-- **Coding agents** (macOS) - Claude Code, Codex, Antigravity CLI, pi, oh-my-pi, opencode and Grok CLI, installed through mise at their latest version (Omarchy ships them the same way and gets Antigravity CLI and Grok CLI from `omarchy/install/terminal/app-antigravity.sh` and `app-grok.sh`)
-- **[ai-memory](https://aimemory.sh)** (macOS and Omarchy) - Local memory server shared by Claude Code and Codex: hooks record every session on this machine, MCP searches them, and the notes are markdown files. Installed from its Homebrew tap or the AUR, so the 7-day cooldown does not cover it. `shared/install/ai-memory.sh` wires the agents and leaves out the sessions from before the install
-- **LM Studio** - Desktop app for running local language models
-- **Agent skills** (macOS and Omarchy) - Skills for opencode, Claude Code and Codex (PR shipping, reviews, library spikes, research studies, parity studies of a challenger against the tool it wants to replace, refactoring, evidence before claiming done, before and after proof of a change, a realistic skeptic that tests an idea in a fresh subagent, CI tuning with per-stack cache strategies and cold and warm benchmarks, a council of Claude, Codex and Antigravity seats inside the Herdr app, a ledger for long work that renders its status, live page and handoff, a swarm of agents planned as a dependency graph, with a model per task, a worktree each, one queue for heavy commands and review by another vendor, narrated videos cut from one script file with voice, captions and checks, a UI review of a running app on an emulated phone and slow network, twenty tested HTML page templates for technical reports, reviews, status boards and decks on one shared kit, a README audit and rewrite to one house style with generated banner SVGs) plus pinned third-party skills. Claude Code and opencode get slash commands such as `/proof`; in Codex, type `$proof` or select `proof` from `/skills`. Opencode also gets `reviewer` and `frontend` agents (Figma, Chrome DevTools and Playwright MCP). The global instructions reach opencode, Claude Code and Codex. All of it is kept in `shared/defaults/agents`. To install or refresh them without running the full machine setup: `bash -c 'source ~/.local/share/takashi/shared/defaults/bash/utils.sh; source ~/.local/share/takashi/shared/install/agent-skills.sh'`.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-harness-dark.svg">
+  <img src="docs/assets/diagram-harness-light.svg" alt="Where shared/install/agent-skills.sh puts the folder shared/defaults/agents for each agent. skills/ is copied to ~/.claude/skills for Claude Code, copied to ~/.agents/skills for Codex, copied to ~/.agents/skills for opencode. prompts/ is linked to ~/.claude/commands for Claude Code, linked to ~/.config/opencode/commands for opencode. AGENTS.md is copied to ~/.claude/CLAUDE.md (a marked block) for Claude Code, copied to ~/.codex/AGENTS.md (a marked block) for Codex, linked to ~/.config/opencode/AGENTS.md for opencode. opencode/ is linked to ~/.config/opencode (agents/, opencode.jsonc) for opencode. Codex has no slash commands: type $ and a skill's name. A link follows the repository on its own. A copy changes only when the script runs again." width="100%">
+</picture>
 
-### Gaming
+Everything comes from [`shared/defaults/agents`](shared/defaults/agents). After you edit a skill there, [refresh the copies](docs/agent-harness.md#refresh-it) with one command. The same page lists the slash commands and the two opencode agents.
 
-- **Steam** (Omarchy) - Flatpak Steam, one instance per account side by side, managed with `steam-account`, each with its own launcher entry ([cheat sheet](cheat-sheets/steam.md))
-
-### Security & VPN
-
-- **AWS VPN Client** (macOS) - Client for AWS Client VPN endpoints
-- **1Password CLI** (macOS) - Command line interface for 1Password
-
-### System Configuration
-
-- **Git aliases** - Predefined shortcuts for common git commands
-- **Shell aliases** - git, docker, Cursor (`c`), Claude Code without permission prompts (`cc`), Codex without approvals or sandbox (`cx`, `cxc` to resume the last session), Antigravity CLI (`a`, `aa`) and more
-- **Claude Code status line** - Model, effort, git state, session time, context, cost and lines changed, kept in `shared/defaults/claude/statusline.sh`
-- **Antigravity CLI status line** - Model, running subagents, effort, git state, context, cost, lines changed, 5-hour and weekly quota, kept in `shared/defaults/antigravity/statusline.sh`
-- **CLI telemetry opt-out** - Disables telemetry, error reporting and session sharing across Antigravity CLI, Claude Code, Codex, OpenCode, pi, Copilot CLI and `gh` (`shared/install/terminal/set-agent-telemetry.sh` and `shared/defaults/bash/telemetry.sh`)
-- **No agent attribution** - Removes co-author trailers and "Generated with" lines from commits and PRs made by Claude Code and Cursor CLI (`shared/install/terminal/set-agent-attribution.sh`)
-- **Keyboard layouts** - US and US International with Alt+Space switching (`kc` / `kt` to pick one)
-- **Numpad workspaces** (Omarchy) - Super + numpad switches workspaces, with Shift / Shift+Alt to move windows
-- **Rosetta 2** (macOS) - Translation layer for x86 apps on Apple Silicon
-- **Dependency-download guards** - see below
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-dependency-download-guards-dark.svg">
+  <img src="docs/assets/section-dependency-download-guards-light.svg" alt="Dependency-download guards: takashi / 7-day cooldown · malware scanner" width="100%">
+</picture>
 
 ## Dependency-download guards
 
-Use **Bun** for JavaScript and **uv** for Python. npm, pnpm, pip and Bundler are set up too, for
-third-party projects that need them.
+Bun, npm, pnpm, uv, mise and Bundler get strict settings of their own, written before the setup installs anything through them. There is no proxy, no alias and no wrapper script, so `bun run`, `bun test` and `python3` cost nothing extra.
 
-`shared/install/terminal/set-supply-chain.sh` protects every package download against compromised
-releases, typosquats and install-script payloads. It only sets each tool's own settings: there is
-no proxy, no shell alias and no wrapper script, so `bun run`, `bun test` and `python3` cost
-nothing extra.
-
-| Guard | Setting | Covers |
+| Guard | What it does | Covers |
 |---|---|---|
-| 7-day cooldown | Bun `minimumReleaseAge`, npm `min-release-age`, pnpm `minimumReleaseAge`, uv `exclude-newer`, mise `minimum_release_age`, Bundler `cooldown` (4.0.13+) | Bun, bunx, npm, pnpm 10 and 11+, uv, every mise tool |
-| Socket malware scanner, pinned in `shared/defaults/bun-security-scanner` | Bun `[install.security] scanner`, aube `securityScanner` | `bun install`/`add`, `bunx`, mise `npm:` tools, in any shell, IDE or agent |
-| No unapproved install scripts | Bun and pnpm defaults, npm `strict-allow-scripts`, mise `allow_builds` | postinstall payloads |
-| No stray pip installs | `PIP_REQUIRE_VIRTUALENV=1` | pip in third-party projects |
-| Provenance | mise `paranoid = ["provenance"]`, plus its default attestation, SLSA and cosign checks | binaries installed by mise |
-| No self-updates | claude, codex, copilot, agy, opencode and grok settings | agent CLIs change only through `mise upgrade`, after the cooldown |
+| 7-day cooldown | Refuses a version published less than 7 days ago | Bun, npm, pnpm, uv, mise, Bundler 4.0.13+ |
+| [Socket](https://socket.dev) malware scanner | Stops the install when a package in the tree is known malware | Bun, and the `npm:` tools of mise |
+| Install scripts | Run only after you approve them | Bun, npm, pnpm, mise |
+| pip | Installs only inside a virtualenv | pip |
 
-The scanner fails closed. Offline, or with the Socket API down, `bun install` stops. It costs about
-+0.3 s per `bun install` and +2 s per mise `npm:` install. Inside a project that pins Node below
-22.6, mise `npm:` installs fail, so install those tools from `~`.
+Check it in an empty folder:
 
-### When the scanner stops an install
+```sh
+cd "$(mktemp -d)" && bun add safe-chain-test
+```
 
-Bun resolves the whole dependency tree, then hands every package and version to the scanner before it
-downloads anything. The scanner asks Socket about each one and answers with an advisory per flagged
-package:
+It must stop with `FATAL` and exit 1. The package is a harmless placeholder that Socket flags as malware.
 
-| Level | What Bun does |
+The scanner fails closed: with no network, or with Socket down, `bun install` stops. Go modules, Homebrew, pacman and AUR packages are not covered. [The guards page](docs/dependency-guards.md) has each setting, what to do when an install is stopped, and how to work offline.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-make-it-yours-dark.svg">
+  <img src="docs/assets/section-make-it-yours-light.svg" alt="Make it yours: takashi / fork · three boot.sh files · TAKASHI_REF" width="100%">
+</picture>
+
+## Make it yours
+
+Fork it, point it at your fork, and delete what you do not want:
+
+1. Fork the repository.
+2. Change `gtkatakura/takashi` to your fork in the three boot files: [`boot.sh`](boot.sh), [`omarchy/boot.sh`](omarchy/boot.sh) and [`macbook/boot.sh`](macbook/boot.sh).
+3. Keep the folder name `~/.local/share/takashi`. The scripts use that path.
+4. Edit what you want different:
+
+| To change | Edit |
 |---|---|
-| `fatal` | Stops the install and exits non-zero. `package.json`, the lockfile and `node_modules` stay as they were. |
-| `warn` | Asks whether to continue in a terminal. In CI it stops. |
+| The tools on Omarchy | [`omarchy/install`](omarchy/install): one file per tool. Delete a file to leave its tool out |
+| The tools on macOS | [`macbook/install.sh`](macbook/install.sh): one line per package |
+| The aliases | [`shared/defaults/bash/aliases.sh`](shared/defaults/bash/aliases.sh) |
+| The global instructions | [`shared/defaults/agents/AGENTS.md`](shared/defaults/agents/AGENTS.md). They are written for me, so replace them |
+| The skills | [`shared/defaults/agents/skills`](shared/defaults/agents/skills): one folder per skill |
 
-A package Socket knows as malware comes back `fatal`. This is the real output for
-`bun add safe-chain-test`, a test package kept for that purpose:
+Then run your own copy:
 
-```text
-⚠ Socket Security Scanner free mode. Set SOCKET_API_TOKEN to use your Socket org settings.
-
-  FATAL: pkg:npm/safe-chain-test@0.0.1-security
-
-Package has been removed from the npm registry due to security concerns.
-This is a placeholder package published by the npm security team to prevent malicious usage of the package name.
-The original package likely contained harmful code.
-
-Fix: Remove this package and either replace with a verified alternative from a trusted source or revert to a known-safe previous version.
-
-    https://socket.dev/npm/package/safe-chain-test/overview/0.0.1-security
-
-1 advisory (1 fatal)
-Installation aborted due to fatal security advisories
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/<you>/takashi/main/boot.sh)
 ```
 
-- `pkg:npm/<name>@<version>` names the package, which can be a dependency deep in the tree rather
-  than the one you asked for. `bun why <name>` shows who pulls it in.
-- The link opens Socket's page for that version, with the alerts and the code it found.
-- The first line only says no Socket token is set. Free mode still blocks known malware.
+The repository has no license file yet.
 
-The same block from mise, for an `npm:` tool, reads
-`aube install failed: refusing to install package(s) flagged by securityScanner = …`, followed by
-the same package, description and link.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/section-repository-layout-dark.svg">
+  <img src="docs/assets/section-repository-layout-light.svg" alt="Repository layout: takashi / omarchy · macbook · shared · docs" width="100%">
+</picture>
 
-What to do:
+## Repository layout
 
-1. Read the Socket page. If the package is malware, drop it. If it came in as a dependency, update or
-   replace the package that pulls it in.
-2. If the alert is about one version only, pin a version Socket does not flag.
-3. If you are sure it is a false positive, turn the scanner off for that one install, as for offline
-   work below, and turn it back on right after.
+Each system has its folder, and what both use is in `shared/`.
 
-A "Security scanner failed" error is different: the scanner could not reach Socket, so nothing was
-checked and the install stopped anyway.
+| Path | What |
+|---|---|
+| [`boot.sh`](boot.sh) | The entry point, served as `install.sh` |
+| [`omarchy/`](omarchy) | The Omarchy setup, and its Hyprland and shell files |
+| [`macbook/`](macbook) | The macOS setup, and the token cost scripts |
+| [`shared/install`](shared/install) | The setup steps both systems run |
+| [`shared/defaults`](shared/defaults) | Aliases, status lines, the scanner and the agent harness |
+| [`cheat-sheets/`](cheat-sheets) | Short notes: AWS, Bash, Docker, ESLint, Snap, Steam |
+| [`docs/`](docs) | The pages below, and the pictures of this one |
 
-- **Check it**: in an empty directory, `bun add safe-chain-test` must stop with the output above.
-- **Offline**: comment out the `[install.security]` lines in `~/.config/.bunfig.toml` (Bun) or
-  set `securityScanner = ""` in `~/.config/aube/config.toml` (mise). The cooldown stays.
-- **Scanner updates**: the scanner is pinned by version and `bun.lock` hash. Bump it on purpose a
-  few times a year: change `package.json` there, run `bun install`, then rerun the installer.
-- **Urgent fix younger than 7 days**: exempt just that package with `minimumReleaseAgeExcludes`
-  (Bun), `min-release-age-exclude` (npm), `minimumReleaseAgeExclude` (pnpm),
-  `exclude-newer-package` (uv) or `minimum_release_age_excludes` (mise).
-- **Private registries**: the free scanner sends each package name and version to Socket. Use
-  `socket login` for an organisation token, or turn the scanner off as for offline work.
-- **Not covered**: Go modules (no cooldown exists; `GOSUMDB` stays on), and Bundler before 4.0.13.
+| If you want... | Read |
+|---|---|
+| Every tool, per system | [`docs/whats-installed.md`](docs/whats-installed.md) |
+| Every file the setup writes | [`docs/what-it-changes.md`](docs/what-it-changes.md) |
+| The commands, agents and pinned skills | [`docs/agent-harness.md`](docs/agent-harness.md) |
+| The guards, and what to do when one stops you | [`docs/dependency-guards.md`](docs/dependency-guards.md) |
+| Where the cost of Claude Code goes, measured | [`docs/token-cost/README.md`](docs/token-cost/README.md) |
+| Several Steam accounts side by side | [`cheat-sheets/steam.md`](cheat-sheets/steam.md) |
 
-## Manual Setup
+The pictures on this page are drawn by [`docs/assets/src/readme-assets.ts`](docs/assets/src/readme-assets.ts):
 
-After installation, complete the setup with tasks in [MANUAL_SETUP.md](MANUAL_SETUP.md):
-
-1. **Brave Sync** - Sync browser settings and bookmarks
-2. **VSCode Settings Sync** - Sync editor preferences and extensions
-3. **1Password for Git** - Set up SSH key management ([Tutorial](https://developer.1password.com/docs/ssh/manage-keys/))
-4. **Git Credentials** - Authenticate with GitHub (`gh auth login`), then install gh-dash on Omarchy
-5. **File Watcher Limits** - Increase system file watcher limits for development
-6. **Steam Accounts** (Omarchy) - Add each account with `steam-account add <name>` and log in once, with "remember me"
-7. **Figma MCP** (Omarchy) - Sign in once with `opencode mcp auth figma`
-8. **HyprMac** (macOS) - Grant the Accessibility permission on first launch and keep Caps Lock as Caps Lock in the Modifier Keys settings
-9. **ai-memory** - Trust its hooks in Codex with `/hooks`
-
-## Platform Differences
-
-### Omarchy Features
-
-- Arch Linux with Hyprland compositor (Omarchy 4+)
-- Packages via Omarchy's `omarchy-pkg-add` / `omarchy-pkg-aur-add` (pacman, the `[omarchy]` repo and AUR), preferring prebuilt packages
-- Keyboard layouts and numpad bindings as Lua files loaded from Hyprland's `input.lua` / `bindings.lua`
-- Layers on top of Omarchy's defaults (starship prompt, ghostty terminal, etc.)
-- Many tools already provided by Omarchy (bat, eza, fzf, zoxide, lazygit, docker, mise, and Claude Code, Codex and gh via mise)
-
-### macOS Features
-
-- Comprehensive Homebrew-based installations
-- Tiling windows and workspaces like the Omarchy desktop (HyprMac)
-- Enhanced productivity tools (Raycast, SuperWhisper)
-- Full office and creative suite support
-- Advanced terminal tools (eza, zoxide, lazygit, lazydocker)
-
-## Project Structure
-
-```
-takashi/
-├── omarchy/         # Omarchy (Arch Linux) setup
-├── macbook/         # macOS-specific setup
-├── shared/          # Cross-platform configurations
-└── cheat-sheets/    # Reference documentation
+```sh
+cd docs/assets/src
+bun install --frozen-lockfile
+bun run draw
+bun test
 ```
 
-The project provides a complete development environment setup optimized for web development, mobile development (React Native/Android), and modern DevOps workflows.
+`bun install` fetches the fonts. `bun run draw` writes every picture. `bun test` fails when a picture, its alt text or the skills table is out of date. The repository has no CI, so run it after a change here.

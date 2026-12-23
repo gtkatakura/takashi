@@ -11,18 +11,18 @@ HERO_ALT = "demo: checks one thing offline, at install and in CI, with an exit c
 
 def banner(name, alt):
     return (
-        f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/{name}-dark.svg">\n'
-        f'  <img src="docs/assets/{name}-light.svg" alt="{alt}" width="100%">\n</picture>\n'
+        f'<picture>\n  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/assets/{name}-dark.svg">\n'
+        f'  <img src=".github/readme/assets/{name}-light.svg" alt="{alt}" width="100%">\n</picture>\n'
     )
 
 
 class Check(unittest.TestCase):
     def run_on(self, text, assets=("banner-hero", "section-install")):
         d = tempfile.mkdtemp()
-        os.makedirs(os.path.join(d, "docs/assets"))
+        os.makedirs(os.path.join(d, ".github/readme/assets"))
         for a in assets:
             for t in ("light", "dark"):
-                open(os.path.join(d, f"docs/assets/{a}-{t}.svg"), "w").close()
+                open(os.path.join(d, f".github/readme/assets/{a}-{t}.svg"), "w").close()
         p = os.path.join(d, "README.md")
         with open(p, "w") as f:
             f.write(text)
@@ -51,7 +51,7 @@ class Check(unittest.TestCase):
         )
 
     def test_theme_pair(self):
-        text = '<picture><img src="docs/assets/diagram-flow-light.svg" alt="' + "x" * 50 + '"></picture>\n\n# demo\n'
+        text = '<picture><img src=".github/readme/assets/diagram-flow-light.svg" alt="' + "x" * 50 + '"></picture>\n\n# demo\n'
         self.assertEqual(self.run_on(text, assets=("diagram-flow",)), ["theme-pair"])
 
     def test_slug(self):

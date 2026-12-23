@@ -1,19 +1,43 @@
 # README assets
 
-The pictures are generated, never drawn by hand: one script in the repository writes every SVG into `docs/assets/`, and a test regenerates them and compares, so the pictures cannot drift from the script.
+The pictures are generated, never drawn by hand: a generator in the repository writes every SVG, and a test regenerates them and compares, so the pictures cannot drift from the code.
+
+## One folder: `.github/readme/`
+
+The pictures and the code that draws them live together in `.github/readme/`: they exist for the repository's page on GitHub, and the root gains no folder. `docs/` stays for pages people read.
+
+```
+.github/readme/
+  assets/         the SVGs, and nothing else: what the README links to
+  content/        what each picture says: hero.ts, sections.ts, one file per diagram
+  engine/         how it is drawn: canvas.ts, theme.ts (colours, fonts, mark), icons.ts
+  draw.ts         collects content/ and writes assets/
+  draw.test.ts    draws again in memory and compares with assets/
+  mise.toml       pins Bun, and has the tasks `draw` and `test`
+  package.json    the fonts and `opentype.js`, with its own bun.lock and bunfig.toml
+```
+
+- **`content/` changes with the project, `engine/` almost never.** `engine/` imports nothing from `content/` and names no section, app or command. The name is `engine/` because linters and `.gitignore` files often skip every `lib/`.
+- **Its own `mise.toml`**, so the generator runs with the Bun that wrote its lockfile, whatever the machine or the repository uses. Both tasks install first (`bun install --frozen-lockfile`) and run from the folder: `mise run draw`.
+- **Its own package**, outside the repository's workspaces, so the fonts and `opentype.js` stay out of everyone's install.
+- **Brand files** (mark, wordmark, favicon) stay where the project keeps them and are read from there.
+- **The README itself stays at the root**: GitHub shows a `.github/README.md` in its place.
+- **Workflows that filter on `.github/**`** run on every picture change: exclude `.github/readme/**` there.
+- **`.github` starts with a dot**, and some tools skip those folders: run the repository's formatter, linter and typecheck on `.github/readme/` by path, and check that `.gitignore` lets it in.
 
 ## One generator per repository
 
-Reuse the generator the repository already has (`scripts/readme-assets.ts`, `docs/assets/src/generate.py`) and extend it. Write one only when there is none. A brand directory (`docs/assets/brand/`: mark, wordmark, favicon) is input to the generator, not a second generator.
+Extend the generator the repository already has. One that lives elsewhere (`scripts/readme-assets.ts`, `docs/assets/src/`, `.github/assets/src/`) moves to `.github/readme/` first, with its pictures and every link to them. The move is done when `draw` writes the same SVGs byte for byte and nothing links to the old path; redraw only after that.
 
-The reference implementation is fastvuln's `scripts/readme-assets.ts` with its test `scripts/test/readme-assets.test.ts`. Fetch both and port them:
+With no generator, port the reference implementation, fastvuln's. It is one file, so split it into `content/` and `engine/`:
 
 ```sh
-gh api repos/NSXBet/fastvuln/contents/scripts/readme-assets.ts -H "Accept: application/vnd.github.raw" > scripts/readme-assets.ts
-gh api repos/NSXBet/fastvuln/contents/scripts/test/readme-assets.test.ts -H "Accept: application/vnd.github.raw" > scripts/test/readme-assets.test.ts
+mkdir -p .github/readme
+gh api repos/NSXBet/fastvuln/contents/scripts/readme-assets.ts -H "Accept: application/vnd.github.raw" > .github/readme/draw.ts
+gh api repos/NSXBet/fastvuln/contents/scripts/test/readme-assets.test.ts -H "Accept: application/vnd.github.raw" > .github/readme/draw.test.ts
 ```
 
-What to change when porting: the fonts' and tokens' paths (`loadFonts`, `render`), the brand `mark`, the project name in `header` and the section cards, `BANNER_LABEL` and the banner's drawing, `SECTIONS`, and the diagrams. Keep the `Canvas` and the pieces (`chip`, `node`, `region`, `arrow`, `verdict`). Wire it as a task (`mise run readme-assets`) and the test into the CI the repository already runs.
+What to change when porting: the fonts' and tokens' paths (`loadFonts`, `render`), the brand `mark`, the project name in `header` and the section cards, `BANNER_LABEL` and the banner's drawing, `SECTIONS`, and the diagrams. Keep the `Canvas` and the pieces (`chip`, `node`, `region`, `arrow`, `verdict`). Wire the test into the CI the repository already runs.
 
 ## The contract
 
@@ -21,7 +45,7 @@ What to change when porting: the fonts' and tokens' paths (`loadFonts`, `render`
 - **Sizes**: hero 1200 × 600, section card 960 × 168, diagram 1200 wide and as tall as it needs, each plus its [room](#room-and-line).
 - **Text as outlines**: GitHub shows a README SVG as an image, without web fonts. Every glyph is a `<path>` in `<defs>` used through `<use>`, with the project's own fonts (the docs site's `@fontsource` packages, or the brand fonts).
 - **Accessible**: `role="img"`, `aria-label` and `<title>` carry the same text as the README's `alt`.
-- **Colours** from the project's design tokens (the docs site's `tokens.css`), converted to hex; a project without tokens fixes one palette at the top of the script. Dark is a real dark theme, not an inverted light one.
+- **Colours** from the project's design tokens (the docs site's `tokens.css`), converted to hex; a project without tokens fixes one palette in `engine/theme.ts`. Dark is a real dark theme, not an inverted light one.
 - **Deterministic**: output depends only on the script, the fonts and the tokens, rounded coordinates, no dates or random ids. The test renders in memory and compares with the files on disk.
 
 ## What goes on each picture
@@ -32,10 +56,10 @@ What to change when porting: the fonts' and tokens' paths (`loadFonts`, `render`
 
 ## Icons
 
-Icons come from [Lucide](https://lucide.dev/icons), or from the set the project already uses where its licence lets the shapes be in the repository. `scripts/lucide-icons.ts` copies only the ones in use, with the licence, into an `icons.ts` beside the generator:
+Icons come from [Lucide](https://lucide.dev/icons), or from the set the project already uses where its licence lets the shapes be in the repository. `scripts/lucide-icons.ts` copies only the ones in use, with the licence, into `.github/readme/engine/icons.ts`:
 
 ```sh
-bun <skill-dir>/scripts/lucide-icons.ts docs/assets/src/icons.ts git-pull-request rocket
+bun <skill-dir>/scripts/lucide-icons.ts .github/readme/engine/icons.ts git-pull-request rocket
 ```
 
 ```ts

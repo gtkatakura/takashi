@@ -17,7 +17,15 @@ proof pair faster-list --runs 10 --metric time -- 'sh "$PROOF_RUN/scripts/list-1
 
 ## Command lines, scripts, libraries
 
-No screen: the transcript is the evidence. The command, its output and its exit code are captured per side. End the command with `2>&1` when messages go to stderr, and copy generated files into `$PROOF_OUT`. For a library, a small example program in `$PROOF_RUN/scripts` that calls the public functions and prints the results is the request pair of that API.
+No screen: the terminal is the evidence. Record it, and the report shows both sides with their colours and exit codes, highlights the line of `--match`, and replays the session:
+
+```sh
+proof claim overdue --text "The list says which items are overdue" --surface CLI --method transcript --show terminal \
+  --expect changed --as text --assert "Milk in red, and the count at the end" --match '1 overdue'
+proof pair overdue --self -- 'bun "$PROOF_KIT/capture.ts" terminal -- ./app list'
+```
+
+Run the command a person would type; several commands go in one `sh` script that prints each before running it. The recorded command gets a real terminal, so stdout and stderr arrive together. Without `terminal`, end with `2>&1` when messages go to stderr. Copy generated files into `$PROOF_OUT`. For a library, a small example program in `$PROOF_RUN/scripts` that calls the public functions and prints the results is the request pair of that API.
 
 ## No visible change
 

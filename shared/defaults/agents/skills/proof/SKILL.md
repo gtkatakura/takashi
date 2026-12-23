@@ -10,7 +10,7 @@ metadata:
 
 The reader of a proof has the task's title and description and nothing else: not the chat, not the diff, not how the stack starts. A proof tells them what was promised, shows whether each promise holds, and lets them repeat the check. A test shows the code agrees with itself; a proof shows a person what changed.
 
-The mechanical part is `scripts/proof.ts` (the kit). It keeps the plan, runs one command string on both sides, compares and renders the report. What to prove, which method fits, how to start the stack and what the scripts do are yours.
+The mechanical part is `scripts/proof.ts` (the kit). It keeps the plan, runs one command string on both sides, compares and renders the report. `scripts/capture.ts` records what a reader wants to watch: a browser scenario as video and step images, HTTP exchanges, a terminal session. What to prove, which method fits, how to start the stack and what the scripts do are yours.
 
 ## When not to use
 
@@ -35,14 +35,15 @@ The kit is `bun <this skill's folder>/scripts/proof.ts`, run from the checkout t
 1. **Resume or start.** `proof status` first, always. An open run means resume: read its next step and its dead ends. Otherwise `proof init --base <ref> --title <title> --description <description>`, with the task's words as the owner wrote them (the issue, the pull request, the request in the chat), not your summary.
 2. **Read the repository's adapter.** A proof skill or tool of the repository (`.agents/skills/proof*`, a `proof` task in `mise.toml`, `package.json` or a `Makefile`, a section in `AGENTS.md`) says how to start and stop each side and which traps it has. Use its tool for the surfaces it covers. With none, find how the stack starts (README, scripts, compose files) and record it with `proof note`.
 3. **Write the promises.** One per line, in the words of the person using the change, refusals included. Each one names where it is observed: a route, a screen, a command, a module boundary. Then read the diff against the base: what it does beyond the promises goes in with `proof note --kind extra`.
-4. **Choose methods with the owner.** Mark the surfaces the diff touches and read `references/methods.md`. For each promise pick the cheapest method that would convince the reader, and show the alternatives worth offering (screenshots, visual diff or video; contract diff or request pairs). Ask once, with your picks marked. Declare each with `proof claim`: the expectation, and for `changed` what exactly must differ.
+4. **Choose methods with the owner.** Mark the surfaces the diff touches and read `references/methods.md`. For each promise pick the cheapest method that would convince the reader, and show the alternatives worth offering (screenshots, visual diff or video; contract diff or request pairs). Ask once, with your picks marked. Declare each with `proof claim`: the expectation, for `changed` what exactly must differ, and with `--show` what the reader sees (a flow on a screen is `video`, an API is `requests`, a command is `terminal`).
 5. **Get the plan approved.** `proof plan` prints it; show it and wait. `proof approve` locks it; nothing runs before. With nobody to answer (a subagent, an unattended run), `proof approve --unattended`, and the report says no person approved it.
 6. **Set up both sides.** `proof each -- <cmd>` installs and builds on the base worktree and on the change. Start what has to stay up yourself, one instance per side, and register each with `proof proc add`. `proof env` gives a side its own values (a URL, a port), so the command string stays the same.
-7. **Run each promise.** Write the script once, then `proof pair <id> --self -- <cmd>`. The verdict comes back at once:
+7. **Run each promise.** Write the script once, with `capture.ts` when the promise shows a video, requests or a terminal, then `proof pair <id> --self -- <cmd>`. The verdict comes back at once:
    - `not-proven` because the base differs from itself: normalise what moves (`--ignore`, `--ignore-key`) and `proof compare` again.
    - `contradicted`: the promise is false as written, or the change does something unintended. Report it; do not tune the script.
+   - `gap`: the verdict stands, but the reader cannot see it well (no video, a blank image, logs over the result). Fix the script and run the pair again.
    - A dead end, or a decision worth remembering: `proof note`. It is what the next session reads.
-8. **Report.** `proof report` writes `report.html` and `report.md`. Open the HTML and read it as the reader would: does the top half stand without the chat?
+8. **Report.** `proof report` writes `report.html` and `report.md` and names every gap left. Open the HTML in a browser and read it as the reader would: play a video, and for each promise ask whether what "Look for" names is visible without opening anything. `--standalone` also writes one file with the media inside, to send to someone.
 9. **Clean up.** `proof proc stop`, then `proof close` (removes the base worktree; refuses while a process is alive). Check the ports are free.
 
 Pull requests: `report.md` holds the table ready to paste. Putting it in a pull request, or pushing images anywhere, is a separate outward step, done only when the owner asks, with `git-pr`.
@@ -54,7 +55,8 @@ Runs live outside the repository, in `~/.local/state/takashi/proof/<repo>/<branc
 ## Done when
 
 - Every promise is proven, contradicted, observed, or blocked with a reason. None is left "not run".
-- The report's top half lets someone with only the title and description check the result.
+- `proof report` names no gap, or a `limit` note says why one stays.
+- Someone with only the title and description can check each promise from its section of the report.
 - Nothing you started is still running, and the base worktree is gone.
 - Nothing outside the throwaway installs and the run folder was written to.
 
@@ -65,9 +67,10 @@ In the chat, in the owner's language: the path of `report.html`, then per promis
 ## References
 
 - `references/methods.md` (~1,500 tokens): the menu. Every method by surface, when it fits and what evidence it leaves. Read at step 4.
-- `references/api.md` (~800 tokens): public API recipes (contract diff, request pairs, refusals, compatibility).
+- `references/api.md` (~1,000 tokens): public API recipes (contract diff, request pairs, refusals, compatibility).
 - `references/architecture.md` (~800 tokens): dependency graph, boundary rule, module surface, schema, topology.
 - `references/tests.md` (~800 tokens): smoke, e2e red on base and green on change, regression, suite comparison, bug repro.
-- `references/ui.md` (~850 tokens): screenshots, visual diff, video, matrices, accessibility.
+- `references/ui.md` (~1,250 tokens): video, screenshots, visual diff, matrices, accessibility.
 - `references/other.md` (~750 tokens): performance, CLI and libraries, no visible change, data, environment scripts.
 - `scripts/proof.ts`: the kit; commands, flags and environment in its header.
+- `scripts/capture.ts`: `screen`, `requests` and `terminal`; usage and options in its header.

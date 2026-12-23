@@ -7,7 +7,7 @@
 //   proof.ts status                          where the run stands and what comes next (always run first)
 //   proof.ts init --base <ref> --title <t> [--description <d> | --description-file <f>] [--new]
 //   proof.ts claim <id> --text <promise> --method <m> --expect changed|same|holds --as text|json|image|number|exit
-//                  [--surface <s>] [--where <w>] [--assert <words>] [--match <re>] [--gone <re>]
+//                  [--surface <s>] [--show video|screens|requests|terminal|diff|chart] [--where <w>] [--assert <words>] [--match <re>] [--gone <re>]
 //                  [--exit-base <n>] [--exit-change <n>] [--want lower|higher] [--reason <why>]
 //   proof.ts plan                            writes PLAN.md and prints it
 //   proof.ts approve [--unattended]          locks the plan; nothing runs before this
@@ -20,12 +20,14 @@
 //   proof.ts note [--kind decision|dead-end|extra|limit] <words>
 //   proof.ts proc add --name <n> --pid <pid> [--side <s>] [--port <p>] [--cmd <how it was started>]
 //   proof.ts proc list | proc stop [<name>]
-//   proof.ts report                          writes report.md and report.html
+//   proof.ts report [--standalone]           writes report.md and report.html, and names every presentation gap;
+//                                            --standalone also writes one HTML file with the media inside, to send
 //   proof.ts close                           removes the base worktree; refuses while a process is alive
 //   proof.ts prune [--yes]                   lists (deletes with --yes) closed runs of gone or merged branches
 //
 // A command run by `pair` or `each` gets: PROOF_SIDE (base|change), PROOF_OUT (where to write files that
-// are evidence: screenshots, dumps, videos), PROOF_RUN, PROOF_BASE_DIR, PROOF_CHANGE_DIR.
+// are evidence: screenshots, dumps, videos), PROOF_KIT (this folder, for capture.ts), PROOF_RUN,
+// PROOF_BASE_DIR, PROOF_CHANGE_DIR.
 // Scripts both sides share belong in $PROOF_RUN/scripts, outside both checkouts.
 //
 // Expectations: `changed` needs --assert plus a mechanical check (--match: in the change's output and not
@@ -33,17 +35,23 @@
 // differ). `same` means identical after normalising. `holds` runs on the change only and passes on exit 0
 // (or --exit-change), plus --match when given.
 //
+// What the reader sees (--show): a promise declares it, and `pair` and `report` name a gap when the evidence
+// for it is missing or poor. By default an image is shown as screens, a number as a chart, text and json as a
+// diff, an exit code as the terminal. capture.ts writes what video, requests and a recorded terminal need.
+//
 // Env: TAKASHI_STATE_DIR (default ${XDG_STATE_HOME:-~/.local/state}/takashi), PROOF_RUN (a run folder,
 // instead of the latest run of this repository and branch).
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { basename, join, relative } from "node:path";
+import { redact } from "./capture.ts";
+import { SHOWS, SHOW_WORD, type Show, exhibits, reportHtml, showOf } from "./report.ts";
 
-type Side = "base" | "change";
+export type Side = "base" | "change";
 type Expect = "changed" | "same" | "holds";
 type Kind = "text" | "json" | "image" | "number" | "exit";
-type Status = "planned" | "proven" | "contradicted" | "not-proven" | "observed" | "blocked";
+export type Status = "planned" | "proven" | "contradicted" | "not-proven" | "observed" | "blocked";
 type Run1 = { exit: number; ms: number; value?: number };
 type SideResult = { sha: string; exit: number; ms: number; runs: Run1[]; files: string[] };
 type Check = { name: string; ok: boolean; detail: string };
@@ -54,15 +62,15 @@ type Verdict = {
 };
 type Declared = {
   text: string; method: string; surface?: string; where?: string; expect: Expect; as: Kind; assert?: string;
-  match?: string; gone?: string; exitBase?: number; exitChange?: number; want?: "lower" | "higher";
+  match?: string; gone?: string; exitBase?: number; exitChange?: number; want?: "lower" | "higher"; show?: Show;
 };
-type Claim = Declared & {
+export type Claim = Declared & {
   id: string; status: Status; attempts: number; blocked?: string;
   evidence?: { cmd: string; at: string; runs: number; self: boolean; sides: Partial<Record<Side | "self", SideResult>> };
   manual?: { at: string; note: string; files: string[] }[]; verdict?: Verdict;
 };
 type Proc = { name: string; pid: number; started: string; side?: string; port?: string; cmd?: string; stopped?: string };
-type Manifest = {
+export type Manifest = {
   version: 1; created: string; phase: "plan" | "approved" | "closed";
   task: { title: string; description: string };
   repo: { path: string; slug: string; branch: string };
@@ -77,7 +85,7 @@ type Manifest = {
 
 const die = (msg: string): never => { console.error(`proof: ${msg}`); process.exit(1); };
 const now = () => new Date().toISOString();
-const DECLARED = ["text", "method", "surface", "where", "expect", "as", "assert", "match", "gone", "exitBase", "exitChange", "want"] as const;
+const DECLARED = ["text", "method", "surface", "where", "expect", "as", "assert", "match", "gone", "exitBase", "exitChange", "want", "show"] as const;
 const declared = (c: Claim): Declared => Object.fromEntries(DECLARED.filter((k) => c[k] !== undefined).map((k) => [k, c[k]])) as Declared;
 
 // ---- arguments
@@ -85,7 +93,7 @@ const argv = process.argv.slice(2);
 const dash = argv.indexOf("--");
 const rest = dash >= 0 ? argv.slice(dash + 1) : [];
 const [command, ...raw] = dash >= 0 ? argv.slice(0, dash) : argv;
-const BOOL = new Set(["new", "self", "yes", "unattended"]);
+const BOOL = new Set(["new", "self", "yes", "unattended", "standalone"]);
 const pos: string[] = [];
 const flags: Record<string, string[]> = {};
 for (let i = 0; i < raw.length; i++) {
@@ -147,8 +155,6 @@ const sideDir = (run: string, m: Manifest, side: Side) => (side === "base" ? joi
 const evidenceDir = (run: string, id: string, side: string) => join(run, "evidence", id, side);
 
 // ---- running
-const SECRET = /^(\s*[<>*]?\s*"?(?:authorization|cookie|set-cookie|x-csrf-token|x-api-key)"?\s*[:=]\s*).+$/gim;
-const redact = (s: string) => s.replace(SECRET, "$1<redacted>");
 async function exec(cmd: string, cwd: string, env: Record<string, string | undefined>, timeoutMs: number, show = false) {
   const t0 = performance.now();
   let timedOut = false;
@@ -167,7 +173,7 @@ function ensureBase(run: string, m: Manifest) {
   journal(run, { event: "worktree", dir, sha: m.base.sha });
 }
 const sideEnv = (run: string, m: Manifest, side: Side, out?: string) => ({
-  ...process.env, ...m.env[side], PROOF_SIDE: side, PROOF_RUN: run, PROOF_BASE_DIR: sideDir(run, m, "base"), PROOF_CHANGE_DIR: m.repo.path, ...(out ? { PROOF_OUT: out } : {}),
+  ...process.env, ...m.env[side], PROOF_SIDE: side, PROOF_KIT: import.meta.dir, PROOF_RUN: run, PROOF_BASE_DIR: sideDir(run, m, "base"), PROOF_CHANGE_DIR: m.repo.path, ...(out ? { PROOF_OUT: out } : {}),
 });
 const lastNumber = (s: string) => { const all = s.match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi); return all ? Number(all.at(-1)) : undefined; };
 function walk(dir: string, root = dir): string[] {
@@ -308,7 +314,6 @@ const alive = (p: Proc) => !p.stopped && startedAt(p.pid) === p.started;
 
 // ---- rendering
 const WORD: Record<Status, string> = { planned: "Not run", proven: "Proven", contradicted: "Contradicted", "not-proven": "Not proven", observed: "Observed by the agent, not scripted", blocked: "Blocked" };
-const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
 const cell = (s: string | undefined) => (s ?? "").replaceAll("|", "\\|").replace(/\s*\n\s*/g, " ");
 const expectLine = (c: Claim) => [
   c.expect === "holds" ? "holds on the change" : c.expect, c.assert && `"${c.assert}"`, c.match && `match /${c.match}/`, c.gone && `gone /${c.gone}/`,
@@ -318,12 +323,12 @@ const approvalLine = (m: Manifest) => !m.approval ? "plan not approved yet" : m.
 const header = (m: Manifest) => `\`${m.repo.slug}\` · branch \`${m.repo.branch}\` · base \`${m.base.ref}\` @ \`${m.base.sha.slice(0, 9)}\` → change \`${m.change.sha.slice(0, 9)}\`${m.change.dirty ? " plus uncommitted work" : ""} · ${approvalLine(m)}`;
 
 function planMd(m: Manifest): string {
-  const rows = m.claims.map((c) => `| \`${c.id}\` | ${cell(c.text)} | ${cell(c.surface)} | ${cell(c.method)} (${c.as}) | ${cell(c.where)} | ${cell(expectLine(c))} | ${WORD[c.status]} |`);
+  const rows = m.claims.map((c) => `| \`${c.id}\` | ${cell(c.text)} | ${cell(c.surface)} | ${cell(c.method)} (${c.as}) | ${SHOW_WORD[showOf(c)]} | ${cell(c.where)} | ${cell(expectLine(c))} | ${WORD[c.status]} |`);
   return [`# Proof plan: ${m.task.title}`, "", header(m), "", "## The task as received", "", m.task.description || "_No description._", "", "## Promises", "",
-    "| Id | Promise | Surface | Method | Where it is observed | Expectation | State |", "| --- | --- | --- | --- | --- | --- | --- |", ...rows, "",
+    "| Id | Promise | Surface | Method | What the reader sees | Where it is observed | Expectation | State |", "| --- | --- | --- | --- | --- | --- | --- | --- |", ...rows, "",
     ...(m.amendments.length ? ["## Amendments after approval", "", ...m.amendments.map((a) => `- ${a.at} \`${a.claim}\`: ${a.reason}`), ""] : [])].join("\n");
 }
-function evidenceLines(run: string, c: Claim): string[] {
+function evidenceLines(c: Claim): string[] {
   const out: string[] = [];
   const ev = c.evidence, v = c.verdict;
   out.push(`- **Method:** ${c.method} (${c.as})${c.surface ? `, surface: ${c.surface}` : ""}`, `- **Expectation, declared before the run:** ${expectLine(c)}`);
@@ -343,73 +348,38 @@ function evidenceLines(run: string, c: Claim): string[] {
   }
   for (const a of c.manual ?? []) out.push(`- **Observed by hand** (${a.at}): ${a.note}${a.files.length ? ` Files: ${a.files.map((f) => `\`evidence/${c.id}/manual/${f}\``).join(", ")}` : ""}`);
   if (c.blocked) out.push(`- **Blocked:** ${c.blocked}`);
-  const patch = v?.diff?.endsWith(".patch") ? join(run, "evidence", c.id, v.diff) : null;
-  if (patch && existsSync(patch)) { const lines = readFileSync(patch, "utf8").split("\n"); out.push("", "```diff", ...lines.slice(0, 60), ...(lines.length > 60 ? [`… ${lines.length - 60} more lines in the file`] : []), "```"); }
   return out;
 }
+function patchLines(run: string, c: Claim): string[] {
+  const patch = c.verdict?.diff?.endsWith(".patch") ? join(run, "evidence", c.id, c.verdict.diff) : null;
+  if (!patch || !existsSync(patch)) return [];
+  const lines = readFileSync(patch, "utf8").split("\n");
+  return ["", "```diff", ...lines.slice(0, 60), ...(lines.length > 60 ? [`… ${lines.length - 60} more lines in the file`] : []), "```"];
+}
+const notesOf = (m: Manifest, kind: string) => m.notes.filter((n) => n.kind === kind).map((n) => `- ${n.text}`);
+const limitsOf = (m: Manifest) => [...m.claims.filter((c) => c.status !== "proven").map((c) => `- \`${c.id}\` ${WORD[c.status]}: ${c.verdict?.reason ?? c.blocked ?? (c.manual ? "seen by hand only" : "no evidence")}`), ...notesOf(m, "limit")];
+function repeatMd(m: Manifest): string {
+  const code = (s: string) => `\`${s.replaceAll("\`", "'")}\``;
+  const envOf = (s: Side) => code(Object.entries(m.env[s]).map(([k, v]) => `${k}=${shq(v)}`).join(" ") || "none");
+  const scripted = m.claims.filter((c) => c.evidence).map((c) => `- ${code(c.id)}: ${code(c.evidence!.cmd)}${c.expect === "holds" ? " on the change" : " on each side"}, then look for: ${c.assert ?? (c.expect === "same" ? "the same output on both" : expectLine(c))}`);
+  return [
+    `Base is a worktree of ${code(m.base.sha.slice(0, 9))}, change is the checkout. The scripts are in \`scripts/\` of this folder: point \`PROOF_RUN\` at it, \`PROOF_KIT\` at the proof skill's \`scripts\` and \`PROOF_OUT\` at an empty folder.`,
+    ...(Object.keys({ ...m.env.base, ...m.env.change }).length ? ["", `Variables per side: base ${envOf("base")}, change ${envOf("change")}.`] : []), "",
+    ...(scripted.length ? scripted : ["- Nothing was scripted."]),
+    ...(m.processes.length ? ["", "Processes this run started:", "", ...m.processes.map((p) => `- ${p.name}${p.side ? ` (${p.side})` : ""}${p.port ? `, port ${p.port}` : ""}${p.cmd ? `: ${code(p.cmd)}` : ""}`)] : []),
+  ].join("\n");
+}
 function reportMd(run: string, m: Manifest): string {
-  const notes = (kind: string) => m.notes.filter((n) => n.kind === kind).map((n) => `- ${n.text}`);
-  const weak = m.claims.filter((c) => c.status !== "proven");
-  const envOf = (s: Side) => Object.entries(m.env[s]).map(([k, v]) => `${k}=${shq(v)}`).join(" ");
-  const repeat = m.claims.filter((c) => c.evidence).flatMap((c) => [`- \`${c.id}\`: \`${c.evidence!.cmd.replaceAll("`", "'")}\`${c.expect === "holds" ? " on the change" : " on each side"}, then look for: ${c.assert ?? (c.expect === "same" ? "the same output on both" : expectLine(c))}`]);
+  const extra = notesOf(m, "extra"), limits = limitsOf(m);
   return [`# Proof: ${m.task.title}`, "", header(m), "",
-    "## What was promised", "", m.task.description || "_No description._", "",
     "## Verdict", "", "| Promise | Verdict | Why | Evidence |", "| --- | --- | --- | --- |",
     ...m.claims.map((c) => `| ${cell(c.text)} | **${WORD[c.status]}** | ${cell(c.verdict?.reason ?? c.blocked ?? (c.manual ? c.manual.at(-1)!.note : "no evidence"))} | \`evidence/${c.id}/\` |`), "",
-    "## Repeat it yourself", "", `Base is a worktree of \`${m.base.sha.slice(0, 9)}\`, change is the checkout. Shared scripts are in \`scripts/\` of this folder.`,
-    ...(envOf("base") || envOf("change") ? [`Variables per side: base \`${envOf("base") || "none"}\`, change \`${envOf("change") || "none"}\`.`] : []), "", ...(repeat.length ? repeat : ["- Nothing was scripted."]), "",
-    ...(m.processes.length ? ["Processes this run started:", "", ...m.processes.map((p) => `- ${p.name}${p.side ? ` (${p.side})` : ""}${p.port ? `, port ${p.port}` : ""}${p.cmd ? `: \`${p.cmd.replaceAll("`", "'")}\`` : ""}`), ""] : []),
-    "## The diff does more than the task says", "", ...(notes("extra").length ? notes("extra") : ["- Nothing recorded."]), "",
-    "## Not proven and limits", "", ...(weak.length || notes("limit").length ? [...weak.map((c) => `- \`${c.id}\` ${WORD[c.status]}: ${c.verdict?.reason ?? c.blocked ?? (c.manual ? "seen by hand only" : "no evidence")}`), ...notes("limit")] : ["- Every promise is proven."]), "",
+    "## What was promised", "", ...(m.task.description || "_No description._").split("\n").map((l) => `> ${l}`.trimEnd()), "",
+    "## Repeat it yourself", "", repeatMd(m), "",
+    "## The diff does more than the task says", "", ...(extra.length ? extra : ["- Nothing recorded."]), "",
+    "## Not proven and limits", "", ...(limits.length ? limits : ["- Every promise is proven."]), "",
     ...(m.amendments.length ? ["## Plan amendments after approval", "", ...m.amendments.map((a) => `- ${a.at} \`${a.claim}\`: ${a.reason}`), ""] : []),
-    "## Technical appendix", "", ...m.claims.flatMap((c) => [`### \`${c.id}\` ${c.text}`, "", ...evidenceLines(run, c), ""])].join("\n");
-}
-const MEDIA = /\.(png|jpe?g|webp|gif|webm|mp4)$/i;
-function mdToHtml(md: string): string {
-  const inline = (s: string) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|\W)_([^_]+)_(?=\W|$)/g, "$1<em>$2</em>");
-  const out: string[] = [];
-  let list = false, table = false, code = false;
-  const end = () => { if (list) out.push("</ul>"); if (table) out.push("</table></div>"); list = table = false; };
-  for (const line of md.split("\n")) {
-    if (line.startsWith("```")) { end(); out.push(code ? "</pre>" : "<pre>"); code = !code; continue; }
-    if (code) { out.push(esc(line)); continue; }
-    const h = line.match(/^(#{1,3}) (.*)$/);
-    if (h) { end(); out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`); continue; }
-    if (line.startsWith("|")) {
-      if (/^\|[\s|-]+\|$/.test(line)) continue;
-      const cells = line.slice(1, -1).split(/(?<!\\)\|/).map((x) => inline(x.trim().replaceAll("\\|", "|")));
-      if (!table) { end(); out.push('<div class="scroll"><table>'); table = true; out.push(`<tr>${cells.map((x) => `<th>${x}</th>`).join("")}</tr>`); }
-      else out.push(`<tr>${cells.map((x) => `<td>${x}</td>`).join("")}</tr>`);
-      continue;
-    }
-    const li = line.match(/^(\s*)- (.*)$/);
-    if (li) { if (!list) { end(); out.push("<ul>"); list = true; } out.push(`<li${li[1] ? ' class="sub"' : ""}>${inline(li[2])}</li>`); continue; }
-    end();
-    if (line.trim()) out.push(`<p>${inline(line)}</p>`);
-  }
-  end();
-  return out.join("\n");
-}
-function reportHtml(run: string, m: Manifest, md: string): string {
-  const media = m.claims.flatMap((c) => {
-    const sides = ["base", "change", "manual"].map((s) => ({ s, files: existsSync(evidenceDir(run, c.id, s)) ? walk(evidenceDir(run, c.id, s)).filter((f) => MEDIA.test(f)) : [] }));
-    const names = [...new Set(sides.flatMap((x) => x.files))];
-    if (!names.length) return [];
-    const show = (s: string, f: string) => { const src = esc(`evidence/${c.id}/${s}/${f}`); return /\.(webm|mp4)$/i.test(f) ? `<video controls src="${src}"></video>` : `<a href="${src}"><img src="${src}" alt="${esc(`${s}: ${f}`)}"></a>`; };
-    const figures = names.map((f) => `<h4>${esc(f)}</h4><div class="pair">${sides.filter((x) => x.files.includes(f)).map((x) => `<figure>${show(x.s, f)}<figcaption>${x.s}</figcaption></figure>`).join("")}${c.verdict?.diff?.endsWith(".png") && f === (c.verdict.normalization.file ?? "") ? `<figure><img src="${esc(`evidence/${c.id}/${c.verdict.diff}`)}" alt="difference"><figcaption>difference</figcaption></figure>` : ""}</div>`);
-    return [`<h3><code>${esc(c.id)}</code> ${esc(c.text)}</h3>`, ...figures];
-  });
-  const css = `:root{--bg:#f7f7f9;--surface:#fff;--ink:#1b1c22;--muted:#5d6070;--line:#dfe0e7;--code:#e7edfb}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15161b;--surface:#1d1f26;--ink:#eceef4;--muted:#a2a6b6;--line:#30333e;--code:#232c45}}
-*{box-sizing:border-box}body{margin:0;padding:32px 16px 72px;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
-main{max-width:920px;margin:0 auto}h1{font-size:30px;line-height:1.2}h2{font-size:21px;margin-top:40px}h3{font-size:17px;margin-top:28px}h4{font-size:14px;color:var(--muted);margin:16px 0 8px}
-code{font:0.88em ui-monospace,monospace;background:var(--code);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
-pre{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font:13px/1.5 ui-monospace,monospace}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:13px}tr:last-child td{border-bottom:0}
-li.sub{margin-left:20px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}figure{margin:0}figcaption{font-size:13px;color:var(--muted)}
-img,video{max-width:100%;border:1px solid var(--line);border-radius:6px;display:block}`;
-  return `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proof: ${esc(m.task.title)}</title><style>${css}</style></head>\n<body><main>\n${mdToHtml(md)}\n${media.length ? `<h2>Screens and recordings</h2>\n${media.join("\n")}` : ""}\n</main></body></html>\n`;
+    "## Technical appendix", "", ...m.claims.flatMap((c) => [`### \`${c.id}\` ${c.text}`, "", ...evidenceLines(c), ...patchLines(run, c), ""])].join("\n");
 }
 
 // ---- commands
@@ -469,12 +439,14 @@ const commands: Record<string, () => void | Promise<void>> = {
       const old = m.claims.find((c) => c.id === id);
       const before = old ? declared(old) : null;
       const c: Claim = old ?? ({ id, status: "planned", attempts: 0 } as Claim);
-      const set = { text: flag("text"), method: flag("method"), surface: flag("surface"), where: flag("where"), expect: flag("expect"), as: flag("as"), assert: flag("assert"), match: flag("match"), gone: flag("gone"), exitBase: num("exit-base"), exitChange: num("exit-change"), want: flag("want") };
+      const set = { text: flag("text"), method: flag("method"), surface: flag("surface"), where: flag("where"), expect: flag("expect"), as: flag("as"), assert: flag("assert"), match: flag("match"), gone: flag("gone"), exitBase: num("exit-base"), exitChange: num("exit-change"), want: flag("want"), show: flag("show") };
       for (const [k, v] of Object.entries(set)) if (v !== undefined) (c as Record<string, unknown>)[k] = v;
       if (c.expect === "holds") c.as ??= "exit";
       for (const k of ["text", "method", "expect", "as"] as const) if (!c[k]) die(`--${k} is required`);
       if (!["changed", "same", "holds"].includes(c.expect)) die("--expect is changed, same or holds");
       if (!["text", "json", "image", "number", "exit"].includes(c.as)) die("--as is text, json, image, number or exit");
+      if (c.show && !SHOWS.includes(c.show)) die(`--show is one of ${SHOWS.join(", ")}`);
+      if (c.show === "chart" && c.as !== "number") die("--show chart needs --as number");
       if (c.want && !["lower", "higher"].includes(c.want)) die("--want is lower or higher");
       for (const k of ["match", "gone"] as const) if (c[k]) try { new RegExp(c[k]!); } catch { die(`--${k} is not a valid regular expression`); }
       if (c.expect === "changed") {
@@ -559,6 +531,7 @@ const commands: Record<string, () => void | Promise<void>> = {
     }
     update(run, (mm) => { const cc = claimOf(mm, id); cc.attempts += 1; cc.evidence = { cmd, at: now(), runs, self, sides }; });
     compare(run, id);
+    for (const g of exhibits(run, claimOf(load(run), id)).gaps) console.log(`  gap  ${g}`);
   },
   compare() { compare(open().run, pos[0] ?? die("compare needs a claim id")); },
   attach() {
@@ -616,13 +589,15 @@ const commands: Record<string, () => void | Promise<void>> = {
   report() {
     const run = runDir() ?? die("no run: start with `init`");
     const m = load(run);
-    const md = reportMd(run, m);
-    writeFileSync(join(run, "report.md"), `${md}\n`);
-    writeFileSync(join(run, "report.html"), reportHtml(run, m, md));
+    const page = { m, run, word: WORD, details: evidenceLines, header: header(m), extra: notesOf(m, "extra"), limits: limitsOf(m), repeat: repeatMd(m) };
+    writeFileSync(join(run, "report.md"), `${reportMd(run, m)}\n`);
+    writeFileSync(join(run, "report.html"), reportHtml(page));
+    if (flag("standalone")) writeFileSync(join(run, "report-standalone.html"), reportHtml({ ...page, standalone: true }));
     writeFileSync(join(run, "PLAN.md"), `${planMd(m)}\n`);
     journal(run, { event: "report" });
     for (const c of m.claims) console.log(`[${WORD[c.status]}] ${c.id}: ${c.text}`);
-    console.log(`\n${join(run, "report.html")}\n${join(run, "report.md")}`);
+    for (const c of m.claims) for (const g of exhibits(run, c).gaps) console.log(`gap  ${c.id}: ${g}`);
+    console.log(`\n${["report.html", ...(flag("standalone") ? ["report-standalone.html"] : []), "report.md"].map((f) => join(run, f)).join("\n")}`);
   },
   close() {
     const { run, m } = open();
@@ -654,5 +629,5 @@ const commands: Record<string, () => void | Promise<void>> = {
   },
 };
 
-if (!command || !commands[command]) die(`unknown command "${command ?? ""}": status, init, claim, plan, approve, env, each, pair, compare, attach, block, note, proc, report, close, prune`);
-await commands[command]();
+if (import.meta.main && (!command || !commands[command])) die(`unknown command "${command ?? ""}": status, init, claim, plan, approve, env, each, pair, compare, attach, block, note, proc, report, close, prune`);
+if (import.meta.main) await commands[command]();

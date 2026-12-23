@@ -13,21 +13,20 @@ proof claim smoke --text "The app starts from a clean checkout and serves the ma
 proof pair smoke -- 'sh "$PROOF_RUN/scripts/smoke.sh"'
 ```
 
-Name the path it walked in the promise's text: "smoke passed" says nothing to the reader.
+Name the path it walked in the promise's text, and print one line per thing checked with what it answered: "smoke passed" says nothing to the reader, and the report shows this output.
 
 ## E2E of the use case
 
-A black-box script in `$PROOF_RUN/scripts`, driving each side through its address (`proof env`), with assertions that fail the script:
+A black-box script in `$PROOF_RUN/scripts`, driving each side through its address (`proof env`). Use `screen` for a flow on a screen (`--show video`, see `ui.md`) and `requests` for one through the API (`--show requests`, see `api.md`): both name the step or check that fails.
 
 ```sh
 proof claim e2e-due-date --text "A person can set a due date on an item and see it in the list" \
-  --method "e2e scenario" --expect changed --as exit \
+  --method "e2e scenario" --show video --expect changed --as exit \
   --assert "the scenario fails on base at 'set the due date' and passes on the change" --exit-base 1 --exit-change 0
-proof pair e2e-due-date -- 'bun "$PROOF_RUN/scripts/due-date.e2e.ts" 2>&1'
+proof pair e2e-due-date -- 'bun "$PROOF_RUN/scripts/due-date.ts"'
 ```
 
-- Check why the base is red: a base that fails because the stack never started proves nothing. Read `evidence/<id>/base/stdout.txt`, or add `--gone` with the failure you expect.
-- Write step screenshots and the video into `$PROOF_OUT` (see `ui.md`).
+- Check why the base is red: read the failing step in `evidence/<id>/base/stdout.txt`. A stack that is down exits 2 with `capture.ts`; a script of your own must tell the two apart too.
 - The script imports its own dependencies: give `$PROOF_RUN/scripts` a `package.json` and install there, since a file outside the repository does not see the repository's `node_modules`.
 
 ## Regression test
@@ -45,7 +44,7 @@ This needs the test committed. Red on the base is also the check that the test t
 
 ## Suite comparison
 
-Each side prints the names of its failing tests, sorted; the promise is `same`. Tests already red on the base stay visible instead of being blamed on the change, and a new failure contradicts the promise.
+Each side prints how many tests ran and the names of the failing ones, sorted; the promise is `same`. Tests already red on the base stay visible instead of being blamed on the change, and a new failure contradicts the promise.
 
 ```sh
 proof pair suite --self --timeout 1800 -- 'sh "$PROOF_RUN/scripts/failing-tests.sh"'

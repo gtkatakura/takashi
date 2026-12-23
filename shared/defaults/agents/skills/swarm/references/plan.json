@@ -1,0 +1,43 @@
+{
+  "lang": "pt",
+  "seats": 6,
+  "tasks": [
+    {
+      "id": "cache-contract",
+      "result": "{{one sentence someone could check}}",
+      "needs": [],
+      "files": [
+        "{{src/cache/types.ts}}"
+      ],
+      "kind": "hard",
+      "as": "claude",
+      "minutes": 8,
+      "load": "light",
+      "why": "{{the problem it removes}}",
+      "start": "{{file:line}}",
+      "prove": "{{the check that is red today}}",
+      "out": "{{what to leave alone}}"
+    },
+    {
+      "id": "cache-store",
+      "result": "{{…}}",
+      "needs": [
+        "cache-contract"
+      ],
+      "files": [
+        "{{src/cache/store/**}}"
+      ],
+      "kind": "build",
+      "as": "codex",
+      "minutes": 20,
+      "load": "checks",
+      "loadMinutes": 3,
+      "cores": 8,
+      "gb": 8,
+      "why": "{{…}}",
+      "start": "{{…}}",
+      "prove": "{{…}}",
+      "out": "{{…}}"
+    }
+  ]
+}

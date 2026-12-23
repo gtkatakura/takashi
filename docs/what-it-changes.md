@@ -13,6 +13,8 @@ Every file and setting the setup scripts write, besides the [packages they insta
 | `~/.claude`, `~/.agents`, `~/.codex/AGENTS.md`, `~/.config/opencode` | The [agent harness](agent-harness.md): skills copied, commands and agents linked, instructions in a marked block | [`agent-skills.sh`](../shared/install/agent-skills.sh) |
 | ai-memory | A local service, hooks and an MCP server for Claude Code, Codex, opencode and Antigravity, on port 19374. It records every session on this machine | [`ai-memory.sh`](../shared/install/ai-memory.sh) |
 
+Only if you [share ai-memory between machines](ai-memory-sync.md): `~/.config/takashi/ai-memory-sync.json`, `~/.local/state/takashi/ai-memory-sync`, two programs in `~/.local/bin` and a job that runs every 10 minutes. Written by [`ai-memory-sync.sh`](../shared/install/ai-memory-sync.sh).
+
 ### Settings of the coding agents
 
 Each file is created when it is missing, so an agent installed later picks it up.
@@ -83,7 +85,7 @@ The `source` line loads the [aliases](../shared/defaults/bash/aliases.sh), the p
 There is no uninstall command. By hand:
 
 1. Remove the `source` line from your startup file, before you delete the clone.
-2. Run `ai-memory uninstall --apply --mcp-url http://127.0.0.1:19374/mcp`. It keeps the recorded notes.
+2. If you share the memory, run `bash ~/.local/share/takashi/shared/install/ai-memory-sync.sh --remove`. Then run `ai-memory uninstall --apply --mcp-url http://127.0.0.1:19374/mcp`. Both keep the recorded notes.
 3. Remove the block between `<!-- takashi:begin -->` and `<!-- takashi:end -->` in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`.
 4. Remove the settings above that you do not want.
 5. Delete `~/.local/share/takashi`, and the links that pointed into it.

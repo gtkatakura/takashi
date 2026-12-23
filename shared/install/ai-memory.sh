@@ -59,4 +59,9 @@ if [ -f "$codex_toml" ]; then
   rm "$tmp"
 fi
 
+# On a machine that shares its memory, keep that part at the version of ai-memory just installed
+if [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/takashi/ai-memory-sync.json" ]; then
+  bash ~/.local/share/takashi/shared/install/ai-memory-sync.sh || yellow_text "The memory sync was not updated (see the error above)"
+fi
+
 exit $status

@@ -7,7 +7,7 @@ Checks, outside fenced code blocks:
   - one H1 (`# name`);
   - every `##` heading sits right under its section banner, and every section banner
     has its `##` heading (a `<a id>` line between them is allowed);
-  - every image in `docs/assets` comes as a `-light` and `-dark` pair, both on disk;
+  - every generated picture (`.github/readme/assets`, or wherever it lives) comes as a `-light` and `-dark` pair, both on disk;
   - alt text: a section banner says more than its heading, a hero or diagram says
     what the picture shows (40 characters at least);
   - every `#anchor` link resolves to a heading or an explicit id;

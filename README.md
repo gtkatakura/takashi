@@ -60,6 +60,12 @@ bash <(curl -fsSL setup.gtkatakura.com/install.sh)
 | Omarchy | Version 4 or later, on x86_64 |
 | macOS | Nothing on Apple Silicon: Homebrew is installed when it is missing. On an Intel Mac, install Homebrew first |
 
+On Windows 11, run this in PowerShell, not as administrator. [docs/windows.md](docs/windows.md) has what it does and where it differs from macOS:
+
+```powershell
+irm https://raw.githubusercontent.com/gtkatakura/takashi/main/windows/boot.ps1 | iex
+```
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-one-command-dark.svg">
   <img src="docs/assets/diagram-one-command-light.svg" alt="What one command does. install.sh is this repository's boot.sh: it reads the system's name. On any system other than Omarchy and macOS it stops and changes nothing. On Omarchy: 1, clone: deletes ~/.local/share/takashi, clones it again. 2, check and update: needs x86_64, asks for sudo, updates the system. 3, shared setup: package guards, agent settings, git aliases. 4, terminal: a line in ~/.bashrc, CLI tools, Docker at boot. 5, agent harness: skills, commands, global instructions. 6, desktop: apps, Steam, Hyprland keys; offers a reboot. On macOS: 1, Homebrew, git, clone: deletes ~/.local/share/takashi, clones it again. 2, shell and apps: a line in ~/.bash_profile, casks and formulas. 3, shared setup: package guards, agent settings, git aliases. 4, coding agents: Claude Code, Codex and five more, with mise. 5, agent harness: skills, commands, global instructions. 6, the rest: ai-memory, more CLI tools, Rosetta 2 with sudo. The shared setup and the agent harness run from the same files in shared/ on both systems." width="100%">
@@ -225,6 +231,7 @@ Each system has its folder, and what both use is in `shared/`.
 | [`boot.sh`](boot.sh) | The entry point, served as `install.sh` |
 | [`omarchy/`](omarchy) | The Omarchy setup, and its Hyprland and shell files |
 | [`macbook/`](macbook) | The macOS setup, and the token cost scripts |
+| [`windows/`](windows) | The Windows setup, in PowerShell, and its profile |
 | [`shared/install`](shared/install) | The setup steps both systems run |
 | [`shared/defaults`](shared/defaults) | Aliases, status lines, the scanner and the agent harness |
 | [`cheat-sheets/`](cheat-sheets) | Short notes: AWS, Bash, Docker, ESLint, Snap, Steam |
@@ -233,6 +240,7 @@ Each system has its folder, and what both use is in `shared/`.
 | If you want... | Read |
 |---|---|
 | Every tool, per system | [`docs/whats-installed.md`](docs/whats-installed.md) |
+| The Windows setup | [`docs/windows.md`](docs/windows.md) |
 | Every file the setup writes | [`docs/what-it-changes.md`](docs/what-it-changes.md) |
 | How to share ai-memory between machines | [`docs/ai-memory-sync.md`](docs/ai-memory-sync.md) |
 | The commands, agents and pinned skills | [`docs/agent-harness.md`](docs/agent-harness.md) |

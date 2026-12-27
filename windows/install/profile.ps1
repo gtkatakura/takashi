@@ -9,7 +9,15 @@ Write-Green 'Loading the takashi profile in PowerShell'
 # scripts and asks for a signature only on downloaded ones. A stricter policy from Group Policy wins anyway
 $policy = Get-ExecutionPolicy -Scope CurrentUser
 if ($policy -eq 'Undefined' -or $policy -eq 'Restricted' -or $policy -eq 'AllSigned') {
-  Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+  try {
+    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned -Force
+  } catch [System.Security.SecurityException] {
+    # The installer runs with a process-level Bypass. PowerShell may report an override after saving CurrentUser.
+    if ($_.FullyQualifiedErrorId -ne 'ExecutionPolicyOverride,Microsoft.PowerShell.Commands.SetExecutionPolicyCommand' -or
+        (Get-ExecutionPolicy -Scope CurrentUser) -ne 'RemoteSigned') {
+      throw
+    }
+  }
 }
 
 # Guarded: Documents is often in OneDrive, which syncs this profile to PCs that have no takashi

@@ -22,11 +22,14 @@ Each file in [`prompts/`](../shared/defaults/agents/prompts) is a slash command 
 |---|---|
 | `/code-simplify` | Simplifies code in small verified commits, behaviour unchanged |
 | `/code-spike-library` | Evaluates a library with a PASS/FAIL spike per capability |
+| `/design-principles` | Writes the principles agents use to decide on your behalf, and tests them on past decisions |
+| `/empirical-research` | Judges a new idea against the project's principles and goals, with an experiment |
 | `/git-pr` | Ships the branch to green CI, or updates the PR description or the roadmap issue |
 | `/git-watch-commits` | Reviews or fixes each new commit on the branch against a checklist |
 | `/handoff` | Hands the work to another session or machine, through the mission page |
 | `/mission` | Starts, resumes or reports on a long piece of work |
 | `/parity` | Compares a challenger with the tool it wants to replace |
+| `/project-goals` | Defines how the project and its subsystems measure success |
 | `/proof` | Proves a change, with a verdict per promise |
 | `/readme` | Audits or rewrites a README to one house style |
 | `/research` | Runs a study that supports one decision |
@@ -36,6 +39,16 @@ Each file in [`prompts/`](../shared/defaults/agents/prompts) is a slash command 
 | `/swarm` | Splits a change between several agents and leads them to a reviewed result |
 | `/ui-review` | Reviews a running app on an emulated phone and a slow network |
 | `/video` | Makes or revises a narrated video |
+
+## Letting agents decide
+
+Three skills work as one loop, so that an agent asks you less as it learns how you choose:
+
+1. `design-principles` turns decisions you already made into `PRINCIPLES.md`.
+2. `project-goals` writes what success is into `GOALS.md`, with a command for each number.
+3. `empirical-research` judges each new idea against both files and an experiment. Your answer to what they do not settle becomes the next decision to learn from.
+
+An agent decides alone only in the areas you listed in `PRINCIPLES.md`. An area is proposed after a fresh agent, given only the principles, chose as you did on past decisions it had not seen. The idea and the three names come from [a post by Lauren Tan](https://x.com/poteto/status/2137630422595231887); the text here is not a copy of those skills, which were not published when this was written.
 
 ## opencode agents
 

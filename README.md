@@ -126,6 +126,9 @@ A skill is a folder of instructions that an agent loads when the task matches. T
 | | [`readme`](shared/defaults/agents/skills/readme/SKILL.md) | Audits or rewrites a README to one house style, with generated banners. This page came from it |
 | **Change code** | [`code-simplify`](shared/defaults/agents/skills/code-simplify/SKILL.md) | Refactors in small verified steps, one simplification per commit |
 | | [`code-spike-library`](shared/defaults/agents/skills/code-spike-library/SKILL.md) | Tests a library before you adopt it, with a pass or fail check per capability |
+| **Let agents decide** | [`design-principles`](shared/defaults/agents/skills/design-principles/SKILL.md) | Writes the principles you decide by, from decisions you already made, and tests an agent on others it has not seen before it may decide alone |
+| | [`project-goals`](shared/defaults/agents/skills/project-goals/SKILL.md) | Defines how the project and each subsystem measure success, with a command and today's number for each |
+| | [`empirical-research`](shared/defaults/agents/skills/empirical-research/SKILL.md) | Checks a new idea against those principles and goals, and runs the smallest experiment that could prove it wrong |
 | **Decide** | [`research`](shared/defaults/agents/skills/research/SKILL.md) | Runs a study that supports one decision, with independent authors, a separate judge and an audit |
 | | [`parity`](shared/defaults/agents/skills/parity/SKILL.md) | Compares a tool with the one it wants to replace, and maps each gap |
 | | [`council`](shared/defaults/agents/skills/council/SKILL.md) | Asks Claude, Codex and Antigravity the same question, then weighs the answers. It needs the Herdr desktop app |

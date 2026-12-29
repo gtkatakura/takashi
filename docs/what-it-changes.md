@@ -56,6 +56,7 @@ On macOS, `~/.bunfig.toml` and `~/Library/Application Support/aube/config.toml` 
 | `~/.config/hypr/input.lua` | One line that loads the keyboard layouts | [`set-keyboard.sh`](../omarchy/install/terminal/set-keyboard.sh) |
 | `~/.config/hypr/bindings.lua` | Two lines, for the numpad keys and the Discord shortcuts | [`set-hypr-numpad-bindings.sh`](../omarchy/install/desktop/set-hypr-numpad-bindings.sh), [`app-discord.sh`](../omarchy/install/desktop/app-discord.sh) |
 | Docker | Starts at boot. The `docker-hostmanager` container always runs, reads the Docker socket and writes to `/etc/hosts` | [`apps-docker.sh`](../omarchy/install/terminal/apps-docker.sh) |
+| CoolerControl | Its daemon starts at boot, and listens only on this machine. It changes no fan or pump speed until you set one in the app | [`app-coolercontrol.sh`](../omarchy/install/desktop/app-coolercontrol.sh) |
 | Your user | Joins the `kvm` and `libvirt` groups. The libvirt socket starts at boot | [`app-android-studio.sh`](../omarchy/install/desktop/app-android-studio.sh) |
 | Discord | The web app is removed, `~/.config/discord-flags.conf` is overwritten, the update prompt is turned off | [`app-discord.sh`](../omarchy/install/desktop/app-discord.sh) |
 | Dictation | Superwhisper becomes the backend | [`app-superwhisper.sh`](../omarchy/install/desktop/app-superwhisper.sh) |

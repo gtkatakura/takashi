@@ -126,6 +126,7 @@ RTK, ccusage and Bun also serve the [token cost study](token-cost/README.md) and
 | Raycast | — | yes | Launcher |
 | HyprMac | — | yes | Tiling window manager in the style of Hyprland: automatic layout, ten workspaces, keyboard first |
 | Steam | yes | — | Flatpak Steam, one instance per account side by side, each with its own launcher entry, managed with `steam-account`. See the [cheat sheet](../cheat-sheets/steam.md) |
+| CoolerControl | yes | — | Shows temperatures and sets fan and pump speeds, by hand or with a curve. With liquidctl, for liquid coolers |
 | AWS VPN Client | — | yes | Client for AWS Client VPN endpoints |
 | 1Password CLI | — | yes | 1Password from the command line |
 | Rosetta 2 | — | yes | Runs x86 apps on Apple Silicon |

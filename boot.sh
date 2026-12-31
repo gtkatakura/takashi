@@ -24,9 +24,17 @@ case "$(uname -s)" in
     ;;
 esac
 
+case "$(uname -s)" in
+  MINGW* | MSYS* | CYGWIN*)
+    echo "On Windows, run this in PowerShell instead:"
+    echo "  irm https://raw.githubusercontent.com/gtkatakura/takashi/${TAKASHI_REF:-main}/windows/boot.ps1 | iex"
+    exit 1
+    ;;
+esac
+
 if [ -z "$platform" ]; then
   echo "No setup for this system: $(uname -s)${id:+ ($id)}."
-  echo "Supported: Omarchy 4+ (https://omarchy.org) and macOS."
+  echo "Supported: Omarchy 4+ (https://omarchy.org), macOS and Windows 11 (windows/boot.ps1)."
   exit 1
 fi
 
